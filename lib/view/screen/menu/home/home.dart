@@ -57,28 +57,28 @@ class Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     homePage;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isTablet = screenWidth >= 600;
+
     // Build sections lazily so off-screen widgets are not created up front.
     final List<Widget Function()> homeSections = [
-      () => sarchfild(),
-      () => mainSlider(),
-      () => horizontalpadding(child: productList()),
-      () => plan(),
-      () => Silder(),
-      () => instagramVideo(),
-      () => benner(),
-      () => gifts(),
-      () => jewelrySection2(),
-      () => jewelrySection1(),
-      () => horizontalpadding(child: storeSliderBanner()),
-      // () => horizontalpadding(child: timelessEditorialSection()),
-      // () => horizontalpadding(child: newsStorySection()),
-      // () => horizontalpadding(child: educationSection()),
-      () => offerBannerList(),
-      () => horizontalpadding(child: customerReviews()),
-      () => lovedCollection(),
-      () => promise(),
-      () => storeLocationsSection(),
-      () => horizontalpadding(child: newsListSection()),
+      () => sarchfild(context),
+      () => mainSlider(context),
+      () => horizontalpadding(child: productList(context)),
+      () => plan(context),
+      () => Silder(context),
+      () => instagramVideo(context),
+      () => benner(context),
+      () => gifts(context),
+      () => jewelrySection2(context),
+      () => jewelrySection1(context),
+      () => horizontalpadding(child: storeSliderBanner(context)),
+      () => offerBannerList(context),
+      () => horizontalpadding(child: customerReviews(context)),
+      () => lovedCollection(context),
+      () => promise(context),
+      () => storeLocationsSection(context),
+      () => horizontalpadding(child: newsListSection(context)),
     ];
 
     return Scaffold(
@@ -86,20 +86,27 @@ class Home extends StatelessWidget {
       appBar: aapbar(scaffoldKey),
       drawer: Drawers(),
       body: Container(
-        height: Get.height,
-        width: Get.width,
+        height: double.infinity,
+        width: double.infinity,
         decoration: BoxDecoration(color: AppColor.white_color),
-        child: ListView.builder(
-          itemCount: homeSections.length,
-          addAutomaticKeepAlives: false,
-          addRepaintBoundaries: true,
-          cacheExtent: 350,
-          physics: const ClampingScrollPhysics(
-            parent: AlwaysScrollableScrollPhysics(),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: isTablet ? 950 : double.infinity,
+            ),
+            child: ListView.builder(
+              itemCount: homeSections.length,
+              addAutomaticKeepAlives: false,
+              addRepaintBoundaries: true,
+              cacheExtent: 350,
+              physics: const ClampingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              itemBuilder: (context, index) {
+                return RepaintBoundary(child: homeSections[index]());
+              },
+            ),
           ),
-          itemBuilder: (context, index) {
-            return RepaintBoundary(child: homeSections[index]());
-          },
         ),
       ),
     );
@@ -118,10 +125,11 @@ PreferredSizeWidget aapbar(scaffoldKey) {
 }
 
 //Search
-Widget sarchfild() {
+Widget sarchfild(BuildContext context) {
+  final isTablet = MediaQuery.of(context).size.width >= 600;
   return Column(
     children: [
-      SizedBox(height: Get.height * 0.02),
+      SizedBox(height: isTablet ? 12 : 8),
       horizontalpadding(
         child: searchField(
           readOnly: true,
@@ -133,8 +141,9 @@ Widget sarchfild() {
 }
 
 //MainSlider
-Widget mainSlider() {
+Widget mainSlider(BuildContext context) {
   final homedashbord = getHomedashbord();
+  final isTablet = MediaQuery.of(context).size.width >= 600;
 
   return Obx(() {
     final model = homedashbord.dashboardData.value;
@@ -153,7 +162,7 @@ Widget mainSlider() {
 
     return Column(
       children: [
-        SizedBox(height: Get.height / 50),
+        SizedBox(height: isTablet ? 16 : 10),
         CarouselSlider.builder(
           itemCount: items.length,
           itemBuilder: (BuildContext context, int index, int realIndex) {
@@ -164,7 +173,9 @@ Widget mainSlider() {
             final String mainImg = sliderItem is MainSliderDetail
                 ? (sliderItem.image ?? '')
                 : (sliderItem['image'] ?? '').toString();
-            final String urlToUse = mobileImg.isNotEmpty ? mobileImg : mainImg;
+            final String urlToUse = (isTablet && mainImg.isNotEmpty)
+                ? mainImg
+                : (mobileImg.isNotEmpty ? mobileImg : mainImg);
             final String imageType = sliderItem is MainSliderDetail
                 ? (sliderItem.imageType ?? '').toLowerCase()
                 : (sliderItem['image_type'] ?? '').toString().toLowerCase();
@@ -182,7 +193,7 @@ Widget mainSlider() {
                   Image.network(
                     urlToUse,
                     fit: BoxFit.cover,
-                    cacheWidth: 800,
+                    cacheWidth: 1000,
                     errorBuilder: (context, error, stackTrace) {
                       return Center(
                         child: Text(AppString.imageLoadFailed),
@@ -195,7 +206,7 @@ Widget mainSlider() {
           options: CarouselOptions(
             autoPlay: true,
             viewportFraction: 1,
-            height: Get.height * 0.35,
+            height: isTablet ? 380.0 : 250.0,
             pauseAutoPlayOnTouch: true,
             autoPlayInterval: const Duration(seconds: 4),
             autoPlayAnimationDuration: const Duration(milliseconds: 450),
@@ -208,8 +219,9 @@ Widget mainSlider() {
 }
 
 //Slider
-Widget Silder() {
+Widget Silder(BuildContext context) {
   final homedashbord = getHomedashbord();
+  final isTablet = MediaQuery.of(context).size.width >= 600;
 
   return Obx(() {
     final model = homedashbord.dashboardData.value;
@@ -230,7 +242,7 @@ Widget Silder() {
 
     return Column(
       children: [
-        SizedBox(height: Get.height / 50),
+        SizedBox(height: isTablet ? 16 : 10),
         CarouselSlider.builder(
           itemCount: activeSliders.length,
           itemBuilder: (BuildContext context, int index, int realIndex) {
@@ -241,7 +253,9 @@ Widget Silder() {
             final String mainImg = sliderItem is MainOfferSliderDetail
                 ? (sliderItem.image ?? '')
                 : (sliderItem['image'] ?? '').toString();
-            final String urlToUse = mobileImg.isNotEmpty ? mobileImg : mainImg;
+            final String urlToUse = (isTablet && mainImg.isNotEmpty)
+                ? mainImg
+                : (mobileImg.isNotEmpty ? mobileImg : mainImg);
             final String imageType = sliderItem is MainOfferSliderDetail
                 ? (sliderItem.imageType ?? '').toLowerCase()
                 : (sliderItem['image_type'] ?? '').toString().toLowerCase();
@@ -259,7 +273,7 @@ Widget Silder() {
                   Image.network(
                     urlToUse,
                     fit: BoxFit.cover,
-                    cacheWidth: 800,
+                    cacheWidth: 1000,
                     errorBuilder: (context, error, stackTrace) {
                       return Center(
                         child: Text(AppString.imageLoadFailed),
@@ -272,7 +286,7 @@ Widget Silder() {
           options: CarouselOptions(
             autoPlay: true,
             viewportFraction: 1,
-            height: Get.height * 0.35,
+            height: isTablet ? 380.0 : 250.0,
             pauseAutoPlayOnTouch: true,
             autoPlayInterval: const Duration(seconds: 4),
             autoPlayAnimationDuration: const Duration(milliseconds: 450),
@@ -285,8 +299,10 @@ Widget Silder() {
 }
 
 //Offer Banner List
-Widget offerBannerList() {
+Widget offerBannerList(BuildContext context) {
   final offerBannerCtrl = getOfferBannerCalling();
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+
   return Obx(() {
     final isLoading = offerBannerCtrl.isLoading.value;
     final banners = offerBannerCtrl.offerBanners;
@@ -295,9 +311,9 @@ Widget offerBannerList() {
         baseColor: AppColor.lodingcolor,
         highlightColor: AppColor.highlightColor,
         child: Container(
-          height: Get.height * 0.22,
-          width: Get.width,
-          margin: EdgeInsets.symmetric(vertical: Get.height / 50),
+          height: isTablet ? 260.0 : 170.0,
+          width: double.infinity,
+          margin: EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             color: AppColor.white_color,
             borderRadius: BorderRadius.circular(10),
@@ -310,15 +326,16 @@ Widget offerBannerList() {
     }
     return Column(
       children: [
-        SizedBox(height: Get.height / 50),
+        SizedBox(height: isTablet ? 16 : 10),
         CarouselSlider.builder(
           itemCount: banners.length,
           itemBuilder: (BuildContext context, int index, int realIndex) {
             final banner = banners[index];
-            final imageUrl =
-                (banner.mobileImg != null && banner.mobileImg!.isNotEmpty)
+            final imageUrl = (isTablet && banner.image != null && banner.image!.isNotEmpty)
+                ? banner.image!
+                : ((banner.mobileImg != null && banner.mobileImg!.isNotEmpty)
                     ? banner.mobileImg!
-                    : (banner.image ?? '');
+                    : (banner.image ?? ''));
 
             return Stack(
               fit: StackFit.expand,
@@ -326,8 +343,8 @@ Widget offerBannerList() {
                 Image.network(
                   imageUrl,
                   fit: BoxFit.cover,
-                  width: Get.width,
-                  cacheWidth: 800,
+                  width: double.infinity,
+                  cacheWidth: 1000,
                   errorBuilder: (context, error, stackTrace) {
                     return Center(
                       child: Text("Image load failed"),
@@ -340,7 +357,7 @@ Widget offerBannerList() {
           options: CarouselOptions(
             autoPlay: true,
             viewportFraction: 1,
-            height: Get.height * 0.22,
+            height: isTablet ? 260.0 : 170.0,
             pauseAutoPlayOnTouch: true,
             autoPlayInterval: const Duration(seconds: 4),
             autoPlayAnimationDuration: const Duration(milliseconds: 450),
@@ -353,30 +370,31 @@ Widget offerBannerList() {
 }
 
 // Jewelry Section 1
-Widget jewelrySection1() {
+Widget jewelrySection1(BuildContext context) {
   final homejewelry = Get.isRegistered<Homejewelry>()
       ? Get.find<Homejewelry>()
       : Get.put(Homejewelry());
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+
   return Obx(() {
     final isLoading = homejewelry.isLoading.value;
     final model = homejewelry.sectionsData.value;
     final section1 = model?.data?.section1;
+    final cardWidth = isTablet ? 210.0 : 155.0;
+    final sectionHeight = isTablet ? 270.0 : 210.0;
 
     if (isLoading && section1 == null) {
       return Shimmer.fromColors(
         baseColor: AppColor.lodingcolor,
         highlightColor: AppColor.highlightColor,
         child: Container(
-          height: Get.height * 0.28,
-          margin: EdgeInsets.symmetric(
-            vertical: Get.height * 0.02,
-            horizontal: 10,
-          ),
+          height: sectionHeight,
+          margin: EdgeInsets.symmetric(vertical: 12, horizontal: 10),
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: 4,
             itemBuilder: (context, index) => Container(
-              width: Get.width * 0.40,
+              width: cardWidth,
               margin: EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: AppColor.white_color,
@@ -391,7 +409,9 @@ Widget jewelrySection1() {
     final items = section1?.items ?? [];
     final String mobileImg = (section1?.mobileImg ?? '').trim();
     final String mainImg = (section1?.image ?? '').trim();
-    final String bannerUrl = mobileImg.isNotEmpty ? mobileImg : mainImg;
+    final String bannerUrl = (isTablet && mainImg.isNotEmpty)
+        ? mainImg
+        : (mobileImg.isNotEmpty ? mobileImg : mainImg);
 
     if (items.isEmpty && bannerUrl.isEmpty) return SizedBox.shrink();
 
@@ -402,33 +422,33 @@ Widget jewelrySection1() {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (bannerUrl.isNotEmpty) ...[
-          SizedBox(height: Get.height * 0.015),
+          SizedBox(height: 12),
           Image.network(
             bannerUrl,
-            width: Get.width,
+            width: double.infinity,
             fit: BoxFit.cover,
-            cacheWidth: 800,
+            cacheWidth: 1000,
             errorBuilder: (context, error, stackTrace) =>
                 const SizedBox.shrink(),
           ),
         ],
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             title,
             style: TextStyle(
-              fontSize: Get.width * 0.05,
+              fontSize: isTablet ? 22.0 : 18.0,
               fontWeight: FontWeight.w600,
               fontFamily: 'Zapf',
               color: AppColor.brown_color,
             ),
           ),
         ),
-        SizedBox(height: Get.height * 0.01),
+        SizedBox(height: 8),
         if (items.isNotEmpty)
           SizedBox(
-            height: Get.height * 0.28,
+            height: sectionHeight,
             child: ListView.builder(
               itemCount: items.length,
               scrollDirection: Axis.horizontal,
@@ -454,7 +474,7 @@ Widget jewelrySection1() {
                     }
                   },
                   child: Container(
-                    width: Get.width * 0.40,
+                    width: cardWidth,
                     margin: const EdgeInsets.all(6),
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
@@ -485,7 +505,7 @@ Widget jewelrySection1() {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: Get.width * 0.030,
+                            fontSize: isTablet ? 14.0 : 12.0,
                             fontWeight: FontWeight.w500,
                             color: AppColor.black_color,
                           ),
@@ -494,7 +514,7 @@ Widget jewelrySection1() {
                         Text(
                           "₹ ${item.settingPrice ?? 0}",
                           style: TextStyle(
-                            fontSize: Get.width * 0.032,
+                            fontSize: isTablet ? 15.0 : 13.0,
                             fontWeight: FontWeight.bold,
                             color: AppColor.pink_color,
                           ),
@@ -506,35 +526,38 @@ Widget jewelrySection1() {
               },
             ),
           ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
       ],
     );
   });
 }
 
 // Jewelry Section 2
-Widget jewelrySection2() {
+Widget jewelrySection2(BuildContext context) {
   final homejewelry = Get.isRegistered<Homejewelry>()
       ? Get.find<Homejewelry>()
       : Get.put(Homejewelry());
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+
   return Obx(() {
     final isLoading = homejewelry.isLoading.value;
     final model = homejewelry.sectionsData.value;
     final section2 = model?.data?.section2;
+    final cardWidth = isTablet ? 210.0 : 155.0;
+    final sectionHeight = isTablet ? 270.0 : 210.0;
 
     if (isLoading && section2 == null) {
       return Shimmer.fromColors(
         baseColor: AppColor.lodingcolor,
         highlightColor: AppColor.highlightColor,
         child: Container(
-          height: Get.height * 0.28,
-          margin:
-              EdgeInsets.symmetric(vertical: Get.height * 0.02, horizontal: 10),
+          height: sectionHeight,
+          margin: EdgeInsets.symmetric(vertical: 12, horizontal: 10),
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: 4,
             itemBuilder: (context, index) => Container(
-              width: Get.width * 0.40,
+              width: cardWidth,
               margin: EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: AppColor.white_color,
@@ -549,7 +572,9 @@ Widget jewelrySection2() {
     final items = section2?.items ?? [];
     final String mobileImg = (section2?.mobileImg ?? '').trim();
     final String mainImg = (section2?.image ?? '').trim();
-    final String bannerUrl = mobileImg.isNotEmpty ? mobileImg : mainImg;
+    final String bannerUrl = (isTablet && mainImg.isNotEmpty)
+        ? mainImg
+        : (mobileImg.isNotEmpty ? mobileImg : mainImg);
 
     if (items.isEmpty && bannerUrl.isEmpty) return SizedBox.shrink();
 
@@ -560,23 +585,24 @@ Widget jewelrySection2() {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (bannerUrl.isNotEmpty) ...[
-          SizedBox(height: Get.height * 0.015),
+          SizedBox(height: 12),
           Image.network(
             bannerUrl,
-            width: Get.width,
+            width: double.infinity,
             fit: BoxFit.cover,
+            cacheWidth: 1000,
             errorBuilder: (context, error, stackTrace) {
               return const SizedBox.shrink();
             },
           ),
         ],
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             title,
             style: TextStyle(
-              fontSize: Get.width * 0.05,
+              fontSize: isTablet ? 22.0 : 18.0,
               fontWeight: FontWeight.w600,
               fontFamily: 'Zapf',
               color: AppColor.brown_color,
@@ -593,16 +619,16 @@ Widget jewelrySection2() {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: Get.width * 0.030,
+                fontSize: isTablet ? 14.0 : 12.0,
                 color: AppColor.textgray,
               ),
             ),
           ),
         ],
-        SizedBox(height: Get.height * 0.01),
+        SizedBox(height: 8),
         if (items.isNotEmpty)
           SizedBox(
-            height: Get.height * 0.28,
+            height: sectionHeight,
             child: ListView.builder(
               itemCount: items.length,
               scrollDirection: Axis.horizontal,
@@ -628,7 +654,7 @@ Widget jewelrySection2() {
                     }
                   },
                   child: Container(
-                    width: Get.width * 0.40,
+                    width: cardWidth,
                     margin: const EdgeInsets.all(6),
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
@@ -659,7 +685,7 @@ Widget jewelrySection2() {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: Get.width * 0.030,
+                            fontSize: isTablet ? 14.0 : 12.0,
                             fontWeight: FontWeight.w500,
                             color: AppColor.black_color,
                           ),
@@ -668,7 +694,7 @@ Widget jewelrySection2() {
                         Text(
                           "₹ ${item.settingPrice ?? 0}",
                           style: TextStyle(
-                            fontSize: Get.width * 0.032,
+                            fontSize: isTablet ? 15.0 : 13.0,
                             fontWeight: FontWeight.bold,
                             color: AppColor.pink_color,
                           ),
@@ -680,14 +706,16 @@ Widget jewelrySection2() {
               },
             ),
           ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
       ],
     );
   });
 }
 
-Widget productList() {
+Widget productList(BuildContext context) {
   final homedashbord = getHomedashbord();
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+
   return Obx(() {
     final model = homedashbord.dashboardData.value;
     final listFromModel = model?.maindesignledjewelleryDetail;
@@ -706,7 +734,9 @@ Widget productList() {
 
     String bannerImg = '';
     if (customBanners != null && customBanners.isNotEmpty) {
-      bannerImg = customBanners[0].mobileImg ?? '';
+      bannerImg = (isTablet && customBanners[0].image != null && customBanners[0].image!.isNotEmpty)
+          ? customBanners[0].image!
+          : (customBanners[0].mobileImg ?? '');
       if (bannerImg.isEmpty || bannerImg.endsWith('.mp4')) {
         bannerImg = customBanners[0].image ?? '';
       }
@@ -725,19 +755,19 @@ Widget productList() {
 
     return Column(
       children: [
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
         Text(
           AppString.designLedJewellery,
           style: TextStyle(
             fontFamily: 'Zapf',
-            fontSize: Get.width * 0.06,
+            fontSize: isTablet ? 24.0 : 18.0,
             fontWeight: FontWeight.bold,
             color: AppColor.brown_color,
           ),
         ),
-        SizedBox(height: Get.height * 0.015),
+        SizedBox(height: 12),
         SizedBox(
-          height: Get.height * 0.38,
+          height: isTablet ? 320.0 : 250.0,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.bottomCenter,
@@ -746,7 +776,7 @@ Widget productList() {
                 top: 0,
                 left: 12,
                 right: 12,
-                bottom: 50,
+                bottom: isTablet ? 60 : 40,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: Image.network(
@@ -764,7 +794,7 @@ Widget productList() {
                 bottom: 0,
                 left: 0,
                 right: 0,
-                height: Get.height * 0.20,
+                height: isTablet ? 160.0 : 120.0,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: 20),
@@ -787,13 +817,13 @@ Widget productList() {
                         : (product['title_en'] ?? '');
 
                     return Container(
-                      width: Get.width * 0.32,
+                      width: isTablet ? 160.0 : 120.0,
                       margin: EdgeInsets.symmetric(horizontal: 6),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            height: Get.height * 0.13,
+                            height: isTablet ? 110.0 : 80.0,
                             width: double.infinity,
                             decoration: BoxDecoration(
                               color: AppColor.white_color,
@@ -824,7 +854,7 @@ Widget productList() {
                             title,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: Get.width * 0.032,
+                              fontSize: isTablet ? 14.0 : 12.0,
                               fontWeight: FontWeight.w600,
                               color: AppColor.brown_color,
                             ),
@@ -840,16 +870,17 @@ Widget productList() {
             ],
           ),
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
       ],
     );
   });
 }
 
-Widget plan() {
+Widget plan(BuildContext context) {
+  final isTablet = MediaQuery.of(context).size.width >= 600;
   return Container(
-    width: Get.width,
-    padding: EdgeInsets.all(16),
+    width: double.infinity,
+    padding: EdgeInsets.all(isTablet ? 24 : 16),
     decoration: BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.centerLeft,
@@ -870,46 +901,47 @@ Widget plan() {
               style: TextStyle(
                 color: AppColor.brown_color,
                 fontWeight: FontWeight.w500,
+                fontSize: isTablet ? 18 : 14,
               ),
             ),
-            SizedBox(width: Get.width * 0.02),
+            SizedBox(width: 8),
             Text(
               AppString.num,
               style: TextStyle(
                 color: AppColor.brown_color,
                 fontWeight: FontWeight.w600,
-                fontSize: Get.width * 0.050,
+                fontSize: isTablet ? 22 : 18,
               ),
             ),
-            SizedBox(width: Get.width * 0.02),
+            SizedBox(width: 8),
             Text(
               AppString.monthlyPlan,
               style: TextStyle(
                 color: AppColor.brown_color,
                 fontWeight: FontWeight.w500,
+                fontSize: isTablet ? 18 : 14,
               ),
             )
           ],
         ),
+        SizedBox(height: 4),
         Text(
           AppString.installments,
           style: TextStyle(
             color: AppColor.brown_color,
             fontWeight: FontWeight.w500,
-            fontSize: Get.width * 0.028,
+            fontSize: isTablet ? 14 : 11,
           ),
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 12),
         Container(
           padding: EdgeInsets.symmetric(
-            horizontal: Get.width * 0.06,
-            vertical: Get.height * 0.01,
+            horizontal: isTablet ? 32 : 24,
+            vertical: isTablet ? 12 : 8,
           ),
           decoration: BoxDecoration(
             color: AppColor.white_color,
-            borderRadius: BorderRadius.circular(
-              Get.width * 0.01,
-            ),
+            borderRadius: BorderRadius.circular(6),
             border: Border.all(
               color: AppColor.brown_color,
             ),
@@ -918,6 +950,7 @@ Widget plan() {
             AppString.enrollNow,
             style: TextStyle(
               fontWeight: FontWeight.w500,
+              fontSize: isTablet ? 15 : 13,
             ),
           ),
         )
@@ -926,8 +959,10 @@ Widget plan() {
   );
 }
 
-Widget benner() {
+Widget benner(BuildContext context) {
   final homedashbord = getHomedashbord();
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+
   return Obx(() {
     final isLoading = homedashbord.isLoading.value;
     final model = homedashbord.dashboardData.value;
@@ -938,8 +973,8 @@ Widget benner() {
         baseColor: AppColor.lodingcolor,
         highlightColor: AppColor.highlightColor,
         child: Container(
-          height: Get.height * 0.25,
-          width: Get.width,
+          height: isTablet ? 240.0 : 160.0,
+          width: double.infinity,
           margin: EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             color: AppColor.white_color,
@@ -949,61 +984,69 @@ Widget benner() {
       );
     }
 
+    String imgUrl = '';
     if (goldMineBanners != null && goldMineBanners.isNotEmpty) {
-      final imgUrl = (goldMineBanners[0].mobileImg != null &&
-              goldMineBanners[0].mobileImg!.isNotEmpty)
-          ? goldMineBanners[0].mobileImg!
-          : (goldMineBanners[0].image ?? '');
-      return Container(
-        padding: EdgeInsets.all(160),
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: ResizeImage(NetworkImage(imgUrl), width: 800),
-          ),
-        ),
-      );
+      imgUrl = (isTablet && goldMineBanners[0].image != null && goldMineBanners[0].image!.isNotEmpty)
+          ? goldMineBanners[0].image!
+          : ((goldMineBanners[0].mobileImg != null && goldMineBanners[0].mobileImg!.isNotEmpty)
+              ? goldMineBanners[0].mobileImg!
+              : (goldMineBanners[0].image ?? ''));
+    } else {
+      final rawLists =
+          homedashbord.homeDashborData['goldMineBanner'] as List<dynamic>?;
+      if (rawLists != null && rawLists.isNotEmpty) {
+        imgUrl = rawLists[0]['image'] ?? rawLists[0]['mobile_img'] ?? '';
+      }
     }
 
-    final rawLists =
-        homedashbord.homeDashborData['goldMineBanner'] as List<dynamic>?;
-    if (rawLists == null || rawLists.isEmpty) {
+    if (imgUrl.isEmpty) {
       return SizedBox.shrink();
     }
+
     return Container(
-      padding: EdgeInsets.all(160),
-      decoration: BoxDecoration(
-        image: DecorationImage(
-          image: ResizeImage(
-            NetworkImage(
-              rawLists[0]['mobile_img'] ?? rawLists[0]['image'] ?? '',
-            ),
-            width: 800,
-          ),
+      height: isTablet ? 240.0 : 160.0,
+      width: double.infinity,
+      margin: EdgeInsets.symmetric(vertical: 8),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image.network(
+          imgUrl,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => SizedBox.shrink(),
         ),
       ),
     );
   });
 }
 
-Widget instagramVideo() {
+Widget instagramVideo(BuildContext context) {
   final homedashbord = getHomedashbord();
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+
   return Obx(() {
     final isLoading = homedashbord.isLoading.value;
     final model = homedashbord.dashboardData.value;
     final reels = model?.mainhomepagesinstareelDetail;
+    final reelList = reels ?? [];
 
-    if (isLoading && (reels == null || reels.isEmpty)) {
+    List<dynamic> activeReels = reelList.isNotEmpty
+        ? reelList
+        : (homedashbord.homeDashborData['mainhomepagesinstareelDetail']
+                as List<dynamic>? ??
+            []);
+
+    if (isLoading && activeReels.isEmpty) {
       return Shimmer.fromColors(
         baseColor: AppColor.lodingcolor,
         highlightColor: AppColor.highlightColor,
         child: Container(
-          height: Get.height * 0.40,
-          margin: EdgeInsets.symmetric(vertical: Get.height * 0.02),
+          height: isTablet ? 380.0 : 280.0,
+          margin: EdgeInsets.symmetric(vertical: 12),
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: 3,
             itemBuilder: (context, index) => Container(
-              width: Get.width * 0.45,
+              width: isTablet ? 200.0 : 150.0,
               margin: EdgeInsets.symmetric(horizontal: 5),
               decoration: BoxDecoration(
                 color: AppColor.white_color,
@@ -1015,106 +1058,37 @@ Widget instagramVideo() {
       );
     }
 
-    final reelList = reels ?? [];
-    if (reelList.isEmpty) {
-      final rawReels = homedashbord
-          .homeDashborData['mainhomepagesinstareelDetail'] as List<dynamic>?;
-      if (rawReels == null || rawReels.isEmpty) {
-        return SizedBox.shrink();
-      }
-      return Column(
-        children: [
-          Text(
-            getHomepageTitleText('instagramtitle', AppString.withPride),
-            style: TextStyle(
-              fontFamily: 'Zapf',
-              fontSize: Get.width * 0.06,
-            ),
-          ),
-          buildHtmlOrText(
-            getHomepageDescText('instagramtitle', AppString.customersWear),
-          ),
-          SizedBox(height: Get.height * 0.02),
-          CarouselSlider.builder(
-            itemCount: rawReels.length,
-            itemBuilder: (BuildContext context, int index, int realIndex) {
-              final product = rawReels[index];
-              final String imageUrl = product['image'] ?? '';
-              final String imageType =
-                  (product['image_type'] ?? '').toString().toLowerCase();
-              final String link = product['buttonlink'] ?? '';
-
-              final bool isVideo = imageType == 'video' ||
-                  imageUrl.toLowerCase().endsWith('.mp4') ||
-                  imageUrl.toLowerCase().contains('.mp4');
-
-              return GestureDetector(
-                onTap: () async {
-                  if (link.isNotEmpty) {
-                    final uri = Uri.parse(link);
-                    if (await canLaunchUrl(uri)) {
-                      await launchUrl(uri,
-                          mode: LaunchMode.externalApplication);
-                    }
-                  }
-                },
-                child: Container(
-                  margin: EdgeInsets.symmetric(horizontal: 5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: isVideo
-                        ? VideoPlayerMenu(videoUrl: imageUrl)
-                        : Image.network(
-                            imageUrl,
-                            fit: BoxFit.cover,
-                            cacheWidth: 400,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const Icon(Icons.image_not_supported),
-                          ),
-                  ),
-                ),
-              );
-            },
-            options: CarouselOptions(
-              height: Get.height * 0.40,
-              autoPlay: true,
-              viewportFraction: 0.45,
-              enableInfiniteScroll: true,
-              pauseAutoPlayOnTouch: true,
-              autoPlayInterval: const Duration(seconds: 5),
-              autoPlayAnimationDuration: const Duration(milliseconds: 450),
-              autoPlayCurve: Curves.easeOut,
-              enlargeCenterPage: false,
-            ),
-          ),
-          SizedBox(height: Get.height * 0.02),
-        ],
-      );
-    }
+    if (activeReels.isEmpty) return SizedBox.shrink();
 
     return Column(
       children: [
+        SizedBox(height: 12),
         Text(
           getHomepageTitleText('instagramtitle', AppString.withPride),
           style: TextStyle(
             fontFamily: 'Zapf',
-            fontSize: Get.width * 0.06,
+            fontSize: isTablet ? 24.0 : 18.0,
+            fontWeight: FontWeight.bold,
           ),
         ),
         buildHtmlOrText(
           getHomepageDescText('instagramtitle', AppString.customersWear),
+          context,
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 12),
         CarouselSlider.builder(
-          itemCount: reelList.length,
+          itemCount: activeReels.length,
           itemBuilder: (BuildContext context, int index, int realIndex) {
-            final product = reelList[index];
-            final String imageUrl = product.image ?? '';
-            final String imageType = (product.imageType ?? '').toLowerCase();
-            final String link = product.buttonlink ?? '';
+            final product = activeReels[index];
+            final String imageUrl = product is MainhomepagesinstareelDetail
+                ? (product.image ?? '')
+                : (product['image'] ?? '');
+            final String imageType = product is MainhomepagesinstareelDetail
+                ? (product.imageType ?? '').toLowerCase()
+                : (product['image_type'] ?? '').toString().toLowerCase();
+            final String link = product is MainhomepagesinstareelDetail
+                ? (product.buttonlink ?? '')
+                : (product['buttonlink'] ?? '');
 
             final bool isVideo = imageType == 'video' ||
                 imageUrl.toLowerCase().endsWith('.mp4') ||
@@ -1150,9 +1124,9 @@ Widget instagramVideo() {
             );
           },
           options: CarouselOptions(
-            height: Get.height * 0.40,
+            height: isTablet ? 380.0 : 280.0,
             autoPlay: true,
-            viewportFraction: 0.45,
+            viewportFraction: isTablet ? 0.28 : 0.45,
             enableInfiniteScroll: true,
             pauseAutoPlayOnTouch: true,
             autoPlayInterval: const Duration(seconds: 5),
@@ -1161,14 +1135,16 @@ Widget instagramVideo() {
             enlargeCenterPage: false,
           ),
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
       ],
     );
   });
 }
 
-Widget timelessEditorialSection() {
+Widget storeSliderBanner(BuildContext context) {
   final homedashbord = getHomedashbord();
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+
   return Obx(() {
     final isLoading = homedashbord.isLoading.value;
     final model = homedashbord.dashboardData.value;
@@ -1179,89 +1155,13 @@ Widget timelessEditorialSection() {
         baseColor: AppColor.lodingcolor,
         highlightColor: AppColor.highlightColor,
         child: Container(
-          height: Get.height * 0.40,
-          margin: EdgeInsets.symmetric(vertical: Get.height * 0.02),
-          child: Container(
-            margin: EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: AppColor.white_color,
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ),
-      );
-    }
-
-    List<String> images = [];
-    if (editorialList != null && editorialList.isNotEmpty) {
-      for (var item in editorialList) {
-        final img = item.image ?? '';
-        if (img.isNotEmpty) images.add(img);
-      }
-    } else {
-      final rawEditorial = homedashbord.homeDashborData['editorialbannerDetail']
-          as List<dynamic>?;
-      if (rawEditorial != null && rawEditorial.isNotEmpty) {
-        for (var item in rawEditorial) {
-          final img = item['image'] ?? '';
-          if (img.isNotEmpty) images.add(img);
-        }
-      }
-    }
-
-    if (images.isEmpty) {
-      return SizedBox.shrink();
-    }
-
-    final title = getHomepageTitleText(
-        'editorialbannertitle', AppString.timelessEditorialElegance);
-
-    return Column(
-      children: [
-        SizedBox(height: Get.height * 0.02),
-        Text(
-          title,
-          style: TextStyle(
-            fontFamily: 'Zapf',
-            fontSize: Get.width * 0.06,
-            fontWeight: FontWeight.bold,
-            color: AppColor.brown_color,
-          ),
-        ),
-        SizedBox(height: Get.height * 0.015),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: buildEditorialCollage(images),
-        ),
-        SizedBox(height: Get.height * 0.010),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: buildEditorialCollage2(images),
-        )
-      ],
-    );
-  });
-}
-
-Widget storeSliderBanner() {
-  final homedashbord = getHomedashbord();
-  return Obx(() {
-    final isLoading = homedashbord.isLoading.value;
-    final model = homedashbord.dashboardData.value;
-    final editorialList = model?.editorialbannerDetail;
-
-    if (isLoading && (editorialList == null || editorialList.isEmpty)) {
-      return Shimmer.fromColors(
-        baseColor: AppColor.lodingcolor,
-        highlightColor: AppColor.highlightColor,
-        child: Container(
-          height: Get.height * 0.40,
-          margin: EdgeInsets.symmetric(vertical: Get.height * 0.02),
+          height: isTablet ? 320.0 : 220.0,
+          margin: EdgeInsets.symmetric(vertical: 12),
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: 3,
             itemBuilder: (context, index) => Container(
-              width: Get.width * 0.45,
+              width: isTablet ? 220.0 : 160.0,
               margin: EdgeInsets.symmetric(horizontal: 5),
               decoration: BoxDecoration(
                 color: AppColor.white_color,
@@ -1275,8 +1175,8 @@ Widget storeSliderBanner() {
 
     final productList = editorialList ?? [];
     if (productList.isEmpty) {
-      final rawEditorial = homedashbord.homeDashborData['editorialbannerDetail']
-          as List<dynamic>?;
+      final rawEditorial = homedashbord
+          .homeDashborData['editorialbannerDetail'] as List<dynamic>?;
       if (rawEditorial == null || rawEditorial.isEmpty) {
         return SizedBox.shrink();
       }
@@ -1286,15 +1186,16 @@ Widget storeSliderBanner() {
             getHomepageTitleText('editorialbannertitle', AppString.celebrate),
             style: TextStyle(
               fontFamily: 'Zapf',
-              fontSize: Get.width * 0.06,
+              fontSize: isTablet ? 24.0 : 18.0,
             ),
           ),
           buildHtmlOrText(
             getHomepageDescText('editorialbannertitle', AppString.elegance),
+            context,
           ),
-          SizedBox(height: Get.height * 0.02),
+          SizedBox(height: 12),
           SizedBox(
-            height: Get.height * 0.40,
+            height: isTablet ? 320.0 : 220.0,
             child: ListView.builder(
               itemCount: rawEditorial.length,
               padding: EdgeInsets.zero,
@@ -1305,7 +1206,7 @@ Widget storeSliderBanner() {
               itemBuilder: (BuildContext context, int index) {
                 final product = rawEditorial[index];
                 return Container(
-                  width: Get.width * 0.45,
+                  width: isTablet ? 220.0 : 160.0,
                   margin: EdgeInsets.only(right: 5, left: 7),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
@@ -1319,7 +1220,7 @@ Widget storeSliderBanner() {
               },
             ),
           ),
-          SizedBox(height: Get.height * 0.02),
+          SizedBox(height: 16),
         ],
       );
     }
@@ -1330,15 +1231,16 @@ Widget storeSliderBanner() {
           getHomepageTitleText('editorialbannertitle', AppString.celebrate),
           style: TextStyle(
             fontFamily: 'Zapf',
-            fontSize: Get.width * 0.06,
+            fontSize: isTablet ? 24.0 : 18.0,
           ),
         ),
         buildHtmlOrText(
           getHomepageDescText('editorialbannertitle', AppString.elegance),
+          context,
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 12),
         SizedBox(
-          height: Get.height * 0.40,
+          height: isTablet ? 320.0 : 220.0,
           child: ListView.builder(
             itemCount: productList.length,
             padding: EdgeInsets.zero,
@@ -1349,7 +1251,7 @@ Widget storeSliderBanner() {
             itemBuilder: (BuildContext context, int index) {
               final product = productList[index];
               return Container(
-                width: Get.width * 0.45,
+                width: isTablet ? 220.0 : 160.0,
                 margin: EdgeInsets.only(right: 5, left: 7),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
@@ -1363,230 +1265,16 @@ Widget storeSliderBanner() {
             },
           ),
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
       ],
     );
   });
 }
 
-Widget buildEditorialCollage(List<String> images) {
-  if (images.length == 1) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Image.network(images[0],
-          height: Get.height * 0.40, width: double.infinity, fit: BoxFit.cover),
-    );
-  }
-
-  return Column(
-    children: [
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 6,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                images[0],
-                height: Get.height * 0.38,
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-          SizedBox(width: 8),
-          Expanded(
-            flex: 4,
-            child: Column(
-              children: [
-                if (images.length > 1)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      images[1],
-                      height: Get.height * 0.18,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                if (images.length > 1) SizedBox(height: 8),
-                if (images.length > 2)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      images[2],
-                      height: Get.height * 0.18,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      if (images.length > 3) ...[
-        SizedBox(height: 8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 4,
-              child: Column(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      images[3],
-                      height: Get.height * 0.18,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      images.length > 4 ? images[4] : images[3],
-                      height: Get.height * 0.18,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(width: 8),
-            Expanded(
-              flex: 6,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  images.length > 5
-                      ? images[5]
-                      : (images.length > 4 ? images[4] : images[3]),
-                  height: Get.height * 0.38,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    ],
-  );
-}
-
-Widget buildEditorialCollage2(List<String> images) {
-  if (images.length == 1) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Image.network(images[0],
-          height: Get.height * 0.40, width: double.infinity, fit: BoxFit.cover),
-    );
-  }
-
-  return Column(
-    children: [
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 4,
-            child: Column(
-              children: [
-                if (images.length > 1)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      images[1],
-                      height: Get.height * 0.18,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                if (images.length > 1) SizedBox(height: 8),
-                if (images.length > 2)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      images[2],
-                      height: Get.height * 0.18,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          SizedBox(width: 8),
-          Expanded(
-            flex: 6,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                images[0],
-                height: Get.height * 0.38,
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-        ],
-      ),
-      if (images.length > 3) ...[
-        SizedBox(height: 8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 4,
-              child: Column(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      images[3],
-                      height: Get.height * 0.18,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      images.length > 4 ? images[4] : images[3],
-                      height: Get.height * 0.18,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(width: 8),
-            Expanded(
-              flex: 6,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  images.length > 5
-                      ? images[5]
-                      : (images.length > 4 ? images[4] : images[3]),
-                  height: Get.height * 0.38,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    ],
-  );
-}
-
-Widget lovedCollection() {
+Widget lovedCollection(BuildContext context) {
   final homedashbord = getHomedashbord();
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+
   return Obx(() {
     final isLoading = homedashbord.isLoading.value;
     final model = homedashbord.dashboardData.value;
@@ -1597,13 +1285,13 @@ Widget lovedCollection() {
         baseColor: AppColor.lodingcolor,
         highlightColor: AppColor.highlightColor,
         child: Container(
-          height: Get.height * 0.32,
-          margin: EdgeInsets.symmetric(vertical: Get.height * 0.02),
+          height: isTablet ? 300.0 : 220.0,
+          margin: EdgeInsets.symmetric(vertical: 12),
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: 3,
             itemBuilder: (context, index) => Container(
-              width: Get.width * 0.48,
+              width: isTablet ? 300.0 : 200.0,
               margin: EdgeInsets.symmetric(horizontal: 6),
               decoration: BoxDecoration(
                 color: AppColor.white_color,
@@ -1630,7 +1318,9 @@ Widget lovedCollection() {
           AppString.kohiraMasterpieces,
           style: TextStyle(
             fontFamily: 'Zapf',
-            fontSize: Get.width * 0.06,
+            fontSize: isTablet ? 24.0 : 18.0,
+            fontWeight: FontWeight.bold,
+            color: AppColor.brown_color,
           ),
         ),
         SizedBox(height: 4),
@@ -1640,14 +1330,14 @@ Widget lovedCollection() {
             textAlign: TextAlign.center,
             AppString.boldEngagement,
             style: TextStyle(
-              fontSize: Get.width * 0.030,
+              fontSize: isTablet ? 14.0 : 11.0,
               color: AppColor.textgray,
             ),
           ),
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 12),
         SizedBox(
-          height: Get.height * 0.38,
+          height: isTablet ? 320.0 : 230.0,
           child: ListView.builder(
             itemCount: items.length,
             padding: EdgeInsets.symmetric(horizontal: 12),
@@ -1665,7 +1355,7 @@ Widget lovedCollection() {
                   : (product['name'] ?? '');
 
               return Container(
-                width: Get.width * 0.75,
+                width: isTablet ? 320.0 : 220.0,
                 margin: EdgeInsets.symmetric(horizontal: 6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -1691,7 +1381,7 @@ Widget lovedCollection() {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
-                        fontSize: Get.width * 0.035,
+                        fontSize: isTablet ? 15.0 : 12.0,
                         color: AppColor.black_color,
                       ),
                       maxLines: 1,
@@ -1703,14 +1393,16 @@ Widget lovedCollection() {
             },
           ),
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
       ],
     );
   });
 }
 
-Widget customerReviews() {
+Widget customerReviews(BuildContext context) {
   final homedashbord = getHomedashbord();
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+
   return Obx(() {
     final isLoading = homedashbord.isLoading.value;
     final model = homedashbord.dashboardData.value;
@@ -1741,7 +1433,9 @@ Widget customerReviews() {
           AppString.customerReviewsTitle,
           style: TextStyle(
             fontFamily: 'Zapf',
-            fontSize: Get.width * 0.06,
+            fontSize: isTablet ? 24.0 : 18.0,
+            fontWeight: FontWeight.bold,
+            color: AppColor.brown_color,
           ),
         ),
         SizedBox(height: 4),
@@ -1751,12 +1445,12 @@ Widget customerReviews() {
             textAlign: TextAlign.center,
             AppString.customerReviewsSubtitle,
             style: TextStyle(
-              fontSize: Get.width * 0.030,
+              fontSize: isTablet ? 14.0 : 11.0,
               color: AppColor.textgray,
             ),
           ),
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 12),
         CarouselSlider.builder(
           itemCount: items.length,
           itemBuilder: (BuildContext context, int index, int realIndex) {
@@ -1776,14 +1470,14 @@ Widget customerReviews() {
             final int rating = int.tryParse(rateStr) ?? 5;
 
             return Container(
-              margin: EdgeInsets.symmetric(vertical: 16),
+              margin: EdgeInsets.symmetric(vertical: 12),
               child: Stack(
                 clipBehavior: Clip.none,
                 alignment: Alignment.topCenter,
                 children: [
                   Container(
-                    margin: EdgeInsets.only(top: 35),
-                    padding: EdgeInsets.fromLTRB(16, 45, 16, 16),
+                    margin: EdgeInsets.only(top: 30),
+                    padding: EdgeInsets.fromLTRB(16, 40, 16, 16),
                     decoration: BoxDecoration(
                       color: AppColor.reviewContainerColor,
                       borderRadius: BorderRadius.circular(16),
@@ -1791,12 +1485,12 @@ Widget customerReviews() {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        SizedBox(height: 80),
+                        SizedBox(height: isTablet ? 70 : 50),
                         Text(
                           name,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: Get.width * 0.04,
+                            fontSize: isTablet ? 16.0 : 13.0,
                             color: AppColor.black_color,
                           ),
                         ),
@@ -1808,13 +1502,13 @@ Widget customerReviews() {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontWeight: FontWeight.w500,
-                                fontSize: Get.width * 0.030,
+                                fontSize: isTablet ? 13.0 : 11.0,
                                 color: AppColor.textgray,
                               ),
                             ),
                           ),
                         ),
-                        SizedBox(height: 8),
+                        SizedBox(height: 6),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(
@@ -1824,7 +1518,7 @@ Widget customerReviews() {
                                   ? AppIcon.starIcon
                                   : AppIcon.starBorderIcon,
                               color: AppColor.glodcolor,
-                              size: 18,
+                              size: isTablet ? 20 : 16,
                             ),
                           ),
                         ),
@@ -1834,11 +1528,11 @@ Widget customerReviews() {
                   Positioned(
                     top: 0,
                     child: Container(
-                      width: Get.width * 0.32,
-                      height: Get.height * 0.17,
+                      width: isTablet ? 110.0 : 90.0,
+                      height: isTablet ? 110.0 : 90.0,
                       decoration: BoxDecoration(
                         color: AppColor.white_color,
-                        borderRadius: BorderRadius.circular(12),
+                        shape: BoxShape.circle,
                         border:
                             Border.all(color: AppColor.brown_color, width: 1.5),
                         boxShadow: [
@@ -1849,8 +1543,7 @@ Widget customerReviews() {
                           ),
                         ],
                       ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10.5),
+                      child: ClipOval(
                         child: imageUrl.isNotEmpty
                             ? Image.network(
                                 imageUrl,
@@ -1873,9 +1566,9 @@ Widget customerReviews() {
             );
           },
           options: CarouselOptions(
-            height: Get.height * 0.45,
+            height: isTablet ? 340.0 : 280.0,
             autoPlay: true,
-            viewportFraction: 0.82,
+            viewportFraction: isTablet ? 0.55 : 0.82,
             enableInfiniteScroll: true,
             pauseAutoPlayOnTouch: true,
             autoPlayInterval: const Duration(seconds: 5),
@@ -1884,18 +1577,26 @@ Widget customerReviews() {
             enlargeCenterPage: true,
           ),
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
       ],
     );
   });
 }
 
-Widget promise() {
-  return horizontalpadding(child: Image.asset(AppImage.promise));
+Widget promise(BuildContext context) {
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+  return horizontalpadding(
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: isTablet ? 16.0 : 8.0),
+      child: Image.asset(AppImage.promise),
+    ),
+  );
 }
 
-Widget storeLocationsSection() {
+Widget storeLocationsSection(BuildContext context) {
   final storeController = getStoreLocationsController();
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+
   return Obx(() {
     final isLoading = storeController.isLoading.value;
     final states = storeController.storeLocations;
@@ -1905,13 +1606,13 @@ Widget storeLocationsSection() {
         baseColor: AppColor.lodingcolor,
         highlightColor: AppColor.highlightColor,
         child: Container(
-          height: Get.height * 0.24,
-          margin: EdgeInsets.symmetric(vertical: Get.height * 0.02),
+          height: isTablet ? 200.0 : 160.0,
+          margin: EdgeInsets.symmetric(vertical: 12),
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: 3,
             itemBuilder: (context, index) => Container(
-              width: Get.width * 0.75,
+              width: isTablet ? 360.0 : 260.0,
               margin: EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
                 color: AppColor.white_color,
@@ -1954,7 +1655,7 @@ Widget storeLocationsSection() {
           AppString.ourStores,
           style: TextStyle(
             fontFamily: 'Zapf',
-            fontSize: Get.width * 0.06,
+            fontSize: isTablet ? 24.0 : 18.0,
             fontWeight: FontWeight.bold,
             color: AppColor.brown_color,
           ),
@@ -1964,13 +1665,13 @@ Widget storeLocationsSection() {
           textAlign: TextAlign.center,
           AppString.experienceKohira,
           style: TextStyle(
-            fontSize: Get.width * 0.030,
+            fontSize: isTablet ? 14.0 : 11.0,
             color: AppColor.textgray,
           ),
         ),
-        SizedBox(height: Get.height * 0.025),
+        SizedBox(height: 16),
         SizedBox(
-          height: Get.height * 0.22,
+          height: isTablet ? 200.0 : 160.0,
           child: ListView.builder(
             itemCount: allStores.length,
             padding: EdgeInsets.symmetric(horizontal: 8),
@@ -1985,7 +1686,7 @@ Widget storeLocationsSection() {
               final String cityName = item['city'];
 
               return Container(
-                width: Get.width * 0.78,
+                width: isTablet ? 360.0 : 260.0,
                 margin: EdgeInsets.symmetric(horizontal: 6),
                 decoration: BoxDecoration(
                   color: AppColor.white_color,
@@ -2015,7 +1716,7 @@ Widget storeLocationsSection() {
                         ],
                       ),
                     ),
-                    padding: EdgeInsets.all(18),
+                    padding: EdgeInsets.all(isTablet ? 16 : 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2031,10 +1732,10 @@ Widget storeLocationsSection() {
                               child: Icon(
                                 AppIcon.storefrontRoundedIcon,
                                 color: AppColor.brown_color,
-                                size: 20,
+                                size: isTablet ? 22 : 18,
                               ),
                             ),
-                            SizedBox(width: 12),
+                            SizedBox(width: 10),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2042,7 +1743,7 @@ Widget storeLocationsSection() {
                                   Text(
                                     store.name ?? '',
                                     style: TextStyle(
-                                      fontSize: Get.width * 0.038,
+                                      fontSize: isTablet ? 15.0 : 13.0,
                                       fontWeight: FontWeight.bold,
                                       color: AppColor.brown_color,
                                     ),
@@ -2053,7 +1754,7 @@ Widget storeLocationsSection() {
                                   Text(
                                     "$cityName, $stateName",
                                     style: TextStyle(
-                                      fontSize: Get.width * 0.030,
+                                      fontSize: isTablet ? 12.0 : 10.0,
                                       color: AppColor.textgray,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -2067,21 +1768,22 @@ Widget storeLocationsSection() {
                         ),
                         Divider(
                             color: AppColor.dividercolor.withOpacity(0.5),
-                            height: 16),
+                            height: 12),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Row(
                               children: [
                                 Icon(AppIcon.locationPinIcon,
-                                    color: AppColor.pink_color, size: 16),
+                                    color: AppColor.pink_color,
+                                    size: isTablet ? 18 : 14),
                                 SizedBox(width: 4),
                                 Text(
                                   store.pincode != null
                                       ? "Pincode: ${store.pincode}"
                                       : "Store Location",
                                   style: TextStyle(
-                                    fontSize: Get.width * 0.030,
+                                    fontSize: isTablet ? 12.0 : 10.0,
                                     color: AppColor.grey_color,
                                   ),
                                 ),
@@ -2097,7 +1799,7 @@ Widget storeLocationsSection() {
                               child: Text(
                                 "View Store",
                                 style: TextStyle(
-                                  fontSize: Get.width * 0.028,
+                                  fontSize: isTablet ? 12.0 : 10.0,
                                   fontWeight: FontWeight.w600,
                                   color: AppColor.pink_color,
                                 ),
@@ -2113,7 +1815,7 @@ Widget storeLocationsSection() {
             },
           ),
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
       ],
     );
   });
@@ -2185,7 +1887,10 @@ String getHomepageDescText(String key, String fallback) {
   return fallback;
 }
 
-Widget buildHtmlOrText(String content) {
+Widget buildHtmlOrText(String content, BuildContext context) {
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+  final fontSize = isTablet ? 14.0 : 11.0;
+
   if (content.contains('<') && content.contains('>')) {
     return Html(
       data: content,
@@ -2193,12 +1898,12 @@ Widget buildHtmlOrText(String content) {
         "div": Style(
           textAlign: TextAlign.center,
           color: AppColor.textgray,
-          fontSize: FontSize(Get.width * 0.030),
+          fontSize: FontSize(fontSize),
           margin: Margins.zero,
         ),
         "span": Style(
           color: AppColor.textgray,
-          fontSize: FontSize(Get.width * 0.030),
+          fontSize: FontSize(fontSize),
         ),
         "font": Style(
           color: AppColor.textgray,
@@ -2210,14 +1915,15 @@ Widget buildHtmlOrText(String content) {
       content,
       textAlign: TextAlign.center,
       style: TextStyle(
-        fontSize: Get.width * 0.030,
+        fontSize: fontSize,
         color: AppColor.textgray,
       ),
     );
   }
 }
 
-Widget newsStorySection() {
+Widget newsStorySection(BuildContext context) {
+  final isTablet = MediaQuery.of(context).size.width >= 600;
   final title = getHomepageTitleText('homenewstitle', '');
   final desc = getHomepageDescText('homenewstitle', '');
 
@@ -2227,27 +1933,29 @@ Widget newsStorySection() {
 
   return Column(
     children: [
-      SizedBox(height: Get.height * 0.02),
+      SizedBox(height: 16),
       Text(
         title,
         style: TextStyle(
           fontFamily: 'Zapf',
-          fontSize: Get.width * 0.06,
+          fontSize: isTablet ? 24.0 : 18.0,
         ),
       ),
       SizedBox(height: 4),
       if (desc.isNotEmpty)
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16),
-          child: buildHtmlOrText(desc),
+          child: buildHtmlOrText(desc, context),
         ),
-      SizedBox(height: Get.height * 0.02),
+      SizedBox(height: 16),
     ],
   );
 }
 
-Widget educationSection() {
+Widget educationSection(BuildContext context) {
   final homedashbord = getHomedashbord();
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+
   return Obx(() {
     final model = homedashbord.dashboardData.value;
     final educationList = model?.mainhomeeducationlistDetail ??
@@ -2270,7 +1978,7 @@ Widget educationSection() {
             title,
             style: TextStyle(
               fontFamily: 'Zapf',
-              fontSize: Get.width * 0.06,
+              fontSize: isTablet ? 24.0 : 18.0,
             ),
           ),
           SizedBox(height: 4),
@@ -2278,12 +1986,12 @@ Widget educationSection() {
         if (desc.isNotEmpty)
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
-            child: buildHtmlOrText(desc),
+            child: buildHtmlOrText(desc, context),
           ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
         if (educationList != null && educationList.isNotEmpty)
           SizedBox(
-            height: Get.height * 0.15,
+            height: isTablet ? 180.0 : 120.0,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
               itemCount: educationList.length,
@@ -2292,7 +2000,7 @@ Widget educationSection() {
                 final imageUrl = item is Map ? item['image'] ?? '' : '';
                 if (imageUrl.isEmpty) return SizedBox.shrink();
                 return Container(
-                  width: Get.width * 0.35,
+                  width: isTablet ? 220.0 : 140.0,
                   margin: EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
@@ -2305,35 +2013,40 @@ Widget educationSection() {
               },
             ),
           ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
       ],
     );
   });
 }
 
-Widget gifts() {
+Widget gifts(BuildContext context) {
+  final isTablet = MediaQuery.of(context).size.width >= 600;
   return Container(
-    padding: EdgeInsets.all(200),
-    decoration: BoxDecoration(
-      image: DecorationImage(
-        image: AssetImage(
-          AppImage.gift,
-        ),
+    height: isTablet ? 240.0 : 160.0,
+    width: double.infinity,
+    margin: EdgeInsets.symmetric(vertical: 8),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.asset(
+        AppImage.gift,
+        fit: BoxFit.cover,
       ),
     ),
   );
 }
 
-Widget newsListSection() {
+Widget newsListSection(BuildContext context) {
   final newsController = getNewsListCalling();
+  final isTablet = MediaQuery.of(context).size.width >= 600;
+
   return Obx(() {
     if (newsController.isLoading.value && newsController.newsItems.isEmpty) {
       return Shimmer.fromColors(
         baseColor: AppColor.lodingcolor,
         highlightColor: AppColor.highlightColor,
         child: Container(
-          height: Get.height * 0.4,
-          margin: EdgeInsets.symmetric(vertical: Get.height * 0.02),
+          height: isTablet ? 340.0 : 260.0,
+          margin: EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
             color: AppColor.white_color,
             borderRadius: BorderRadius.circular(20),
@@ -2349,24 +2062,24 @@ Widget newsListSection() {
 
     return Column(
       children: [
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
         Text(
           AppString.newsTitle,
           style: TextStyle(
             fontFamily: 'Zapf',
-            fontSize: Get.width * 0.06,
+            fontSize: isTablet ? 24.0 : 18.0,
             fontWeight: FontWeight.bold,
             color: AppColor.brown_color,
           ),
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
         CarouselSlider.builder(
           itemCount: items.length,
           itemBuilder: (context, index, realIndex) {
             final item = items[index];
             return Container(
               margin: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              padding: EdgeInsets.all(20),
+              padding: EdgeInsets.all(isTablet ? 24 : 16),
               decoration: BoxDecoration(
                 color: AppColor.white_color,
                 borderRadius: BorderRadius.circular(20),
@@ -2386,7 +2099,7 @@ Widget newsListSection() {
                   if (item.imageLogo != null && item.imageLogo!.isNotEmpty)
                     Image.network(
                       item.imageLogo!,
-                      height: 50,
+                      height: isTablet ? 60 : 45,
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) =>
                           Icon(AppIcon.imageNotSupported),
@@ -2397,10 +2110,10 @@ Widget newsListSection() {
                   Text(
                     item.descriptionEn ?? '',
                     textAlign: TextAlign.center,
-                    maxLines: 5,
+                    maxLines: 4,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: Get.width * 0.038,
+                      fontSize: isTablet ? 14.0 : 12.0,
                       color: AppColor.textgray,
                       height: 1.4,
                       fontWeight: FontWeight.w500,
@@ -2417,8 +2130,8 @@ Widget newsListSection() {
                         }
                       },
                       child: Container(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 32, vertical: 10),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: isTablet ? 36 : 28, vertical: 10),
                         decoration: BoxDecoration(
                           border: Border.all(
                               color: AppColor.black_color, width: 1.2),
@@ -2427,7 +2140,7 @@ Widget newsListSection() {
                         child: Text(
                           AppString.readMore,
                           style: TextStyle(
-                            fontSize: Get.width * 0.035,
+                            fontSize: isTablet ? 14.0 : 11.0,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1.2,
                             color: AppColor.black_color,
@@ -2440,14 +2153,14 @@ Widget newsListSection() {
             );
           },
           options: CarouselOptions(
-            height: Get.height * 0.42,
+            height: isTablet ? 340.0 : 280.0,
             autoPlay: true,
             autoPlayInterval: Duration(seconds: 4),
-            viewportFraction: 0.85,
+            viewportFraction: isTablet ? 0.60 : 0.85,
             enlargeCenterPage: true,
           ),
         ),
-        SizedBox(height: Get.height * 0.02),
+        SizedBox(height: 16),
       ],
     );
   });

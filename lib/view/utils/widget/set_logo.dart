@@ -1,12 +1,20 @@
 // ignore_for_file: prefer_const_constructors
 
-import 'package:flutter/cupertino.dart';
-
+import 'package:flutter/material.dart';
 import '../app_logo.dart';
 
 Widget setLogo() {
-  return Padding(
-    padding: EdgeInsets.all(30),
-    child: Image.asset(AppLogo.logo, scale: 10),
+  return Builder(
+    builder: (context) {
+      final isTablet = MediaQuery.of(context).size.width >= 600;
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: isTablet ? 16 : 12),
+        child: Image.asset(
+          AppLogo.logo,
+          height: isTablet ? 48 : 36,
+          fit: BoxFit.contain,
+        ),
+      );
+    },
   );
 }

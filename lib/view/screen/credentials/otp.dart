@@ -22,34 +22,48 @@ class Otp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    final screenWidth = mediaQuery.size.width;
+    final isTablet = screenWidth >= 600;
+
     return Scaffold(
-      body: Container(
-        height: Get.height,
-        width: Get.width,
-        decoration: BoxDecoration(color: AppColor.white_color),
-        child: SingleChildScrollView(
-          child: horizontalpadding(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(height: Get.height * 0.180),
-                logo(),
-                SizedBox(height: Get.height * 0.075),
-                signIn(controller: controller),
-                SizedBox(height: Get.height * 0.025),
-                GestureDetector(
-                  onTap: () => Get.offAll(() => Bottom()),
-                  child: Text(
-                    "Skip & Browse App",
-                    style: TextStyle(
-                      color: AppColor.pink_color,
-                      fontSize: Get.width * 0.038,
-                      fontWeight: FontWeight.w600,
-                      decoration: TextDecoration.underline,
-                    ),
+      backgroundColor: AppColor.white_color,
+      body: SafeArea(
+        child: Container(
+          height: double.infinity,
+          width: double.infinity,
+          decoration: BoxDecoration(color: AppColor.white_color),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: isTablet ? 500 : double.infinity),
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: horizontalpadding(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(height: isTablet ? 40 : 20),
+                      logo(isTablet),
+                      SizedBox(height: isTablet ? 30 : 20),
+                      signIn(controller: controller, isTablet: isTablet),
+                      SizedBox(height: isTablet ? 24 : 16),
+                      GestureDetector(
+                        onTap: () => Get.offAll(() => Bottom()),
+                        child: Text(
+                          "Skip & Browse App",
+                          style: TextStyle(
+                            color: AppColor.pink_color,
+                            fontSize: isTablet ? 15.0 : 13.0,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: isTablet ? 30 : 20),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -58,37 +72,38 @@ class Otp extends StatelessWidget {
   }
 }
 
-Widget logo() => Image.asset(AppLogo.logo, scale: 10);
+Widget logo(bool isTablet) =>
+    Image.asset(AppLogo.logo, height: isTablet ? 50 : 38, fit: BoxFit.contain);
 
-Widget signIn({required OtpUiController controller}) {
+Widget signIn({required OtpUiController controller, required bool isTablet}) {
   return Container(
-    width: Get.width,
+    width: double.infinity,
     decoration: BoxDecoration(
       color: AppColor.white_color,
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: BorderRadius.circular(12),
       boxShadow: [
         BoxShadow(
-          color: Colors.grey.withOpacity(0.5),
-          spreadRadius: 5,
-          blurRadius: 7,
-          offset: Offset(0, 3),
+          color: Colors.black.withOpacity(0.08),
+          spreadRadius: 2,
+          blurRadius: 10,
+          offset: const Offset(0, 4),
         ),
       ],
     ),
     child: Padding(
-      padding: EdgeInsets.all(20),
+      padding: EdgeInsets.all(isTablet ? 24 : 16),
       child: Column(
         children: [
-          hedingText(),
-          textfield(controller: controller),
-          buttonWidget(controller: controller),
+          hedingText(isTablet),
+          textfield(controller: controller, isTablet: isTablet),
+          buttonWidget(controller: controller, isTablet: isTablet),
         ],
       ),
     ),
   );
 }
 
-Widget hedingText() {
+Widget hedingText(bool isTablet) {
   return Column(
     mainAxisAlignment: MainAxisAlignment.start,
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,25 +111,25 @@ Widget hedingText() {
       Text(
         AppString.signin,
         style: TextStyle(
-          fontSize: Get.width * 0.059,
+          fontSize: isTablet ? 22.0 : 18.0,
           fontFamily: 'Lora',
           fontWeight: FontWeight.w700,
         ),
       ),
-      SizedBox(height: Get.height * 0.009),
+      SizedBox(height: 6),
       Text(
         AppString.newtoKohira,
         style: TextStyle(
           fontFamily: 'Zapf',
-          fontSize: Get.width * 0.040,
+          fontSize: isTablet ? 14.0 : 12.0,
         ),
       ),
-      SizedBox(height: Get.height * 0.005),
+      SizedBox(height: 12),
     ],
   );
 }
 
-Widget textfield({required OtpUiController controller}) {
+Widget textfield({required OtpUiController controller, required bool isTablet}) {
   return Obx(() {
     return Column(
       children: [
@@ -127,7 +142,7 @@ Widget textfield({required OtpUiController controller}) {
                 empty: controller.firstnameType.value,
               ),
             ),
-            SizedBox(width: Get.width * 0.05),
+            SizedBox(width: isTablet ? 16 : 12),
             Expanded(
               child: inputField(
                 controller: controller.lastNameController,
@@ -137,18 +152,22 @@ Widget textfield({required OtpUiController controller}) {
             ),
           ],
         ),
-        SizedBox(height: Get.height * 0.005),
+        SizedBox(height: 8),
         Row(
           children: [
             GestureDetector(
-              onTap: () => WhatsAppHelper.launchWhatsApp(message: "Hello Kohira, I need help with OTP login."),
-              child: Image.asset(AppIcon.whatsapp, width: Get.width * 0.07),
+              onTap: () => WhatsAppHelper.launchWhatsApp(
+                  message: "Hello Kohira, I need help with OTP login."),
+              child: Image.asset(AppIcon.whatsapp, width: isTablet ? 28 : 22),
             ),
-            SizedBox(width: Get.width * 0.02),
-            Image.asset(AppIcon.india, width: Get.width * 0.07),
-            SizedBox(width: Get.width * 0.02),
-            Text(AppString.defaultCountryCode),
-            SizedBox(width: Get.width * 0.03),
+            SizedBox(width: 8),
+            Image.asset(AppIcon.india, width: isTablet ? 28 : 22),
+            SizedBox(width: 8),
+            Text(
+              AppString.defaultCountryCode,
+              style: TextStyle(fontSize: isTablet ? 14 : 12),
+            ),
+            SizedBox(width: 12),
             Expanded(
               child: inputField(
                 maxLength: 10,
@@ -160,13 +179,13 @@ Widget textfield({required OtpUiController controller}) {
             ),
           ],
         ),
-        SizedBox(height: Get.height * 0.020),
+        SizedBox(height: isTablet ? 20 : 16),
       ],
     );
   });
 }
 
-Widget buttonWidget({required OtpUiController controller}) {
+Widget buttonWidget({required OtpUiController controller, required bool isTablet}) {
   return Obx(() {
     return controller.otpApi.otpDataShow['status'] == true
         ? Column(
@@ -174,9 +193,9 @@ Widget buttonWidget({required OtpUiController controller}) {
               OTPTextField(
                 controller: controller.otpFieldController,
                 length: 6,
-                width: Get.width,
-                fieldWidth: 45,
-                style: TextStyle(fontSize: 17),
+                width: double.infinity,
+                fieldWidth: isTablet ? 50 : 42,
+                style: TextStyle(fontSize: isTablet ? 18 : 16),
                 textFieldAlignment: MainAxisAlignment.spaceAround,
                 fieldStyle: FieldStyle.box,
                 onChanged: (pin) {
@@ -186,7 +205,7 @@ Widget buttonWidget({required OtpUiController controller}) {
                   controller.otpController.text = pin;
                 },
               ),
-              SizedBox(height: Get.height * 0.020),
+              SizedBox(height: isTablet ? 20 : 16),
               GestureDetector(
                 onTap: controller.verifyOtpApi.isLoading.value
                     ? null
@@ -195,11 +214,11 @@ Widget buttonWidget({required OtpUiController controller}) {
                   controller.verifyOtpApi.isLoading.value
                       ? AppString.verifying
                       : AppString.verifyotp,
-                  fontSize: Get.width * 0.040,
-                  padding: EdgeInsets.all(14),
+                  fontSize: isTablet ? 15.0 : 13.0,
+                  padding: const EdgeInsets.all(14),
                 ),
               ),
-              SizedBox(height: Get.height * 0.015),
+              SizedBox(height: 12),
               Obx(
                 () => controller.otpApi.minutes.value == 0 &&
                         controller.otpApi.seconds.value == 0
@@ -213,6 +232,7 @@ Widget buttonWidget({required OtpUiController controller}) {
                       )
                     : Text(
                         '${AppString.resendOtpIn} ${controller.otpApi.minutes.value}:${controller.otpApi.seconds.value.toString().padLeft(2, '0')}',
+                        style: TextStyle(fontSize: isTablet ? 13.0 : 11.0),
                       ),
               )
             ],
@@ -224,8 +244,8 @@ Widget buttonWidget({required OtpUiController controller}) {
               controller.otpApi.isLoading.value
                   ? AppString.pleaseWait
                   : AppString.submit.toUpperCase(),
-              fontSize: Get.width * 0.040,
-              padding: EdgeInsets.all(14),
+              fontSize: isTablet ? 15.0 : 13.0,
+              padding: const EdgeInsets.all(14),
             ),
           );
   });

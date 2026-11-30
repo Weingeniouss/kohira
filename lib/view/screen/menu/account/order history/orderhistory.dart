@@ -10,7 +10,7 @@ import 'package:kohira/view/utils/app_color.dart';
 import 'package:kohira/view/utils/app_constants.dart';
 import 'package:kohira/view/utils/widget/horizontalpading.dart';
 import 'package:lottie/lottie.dart';
-import '../../../../utils/app_String.dart';
+import 'package:kohira/view/utils/app_string.dart';
 import '../../../../utils/app_icon.dart';
 import '../../../../utils/app_json.dart';
 import '../../../../utils/widget/aapbar.dart';
@@ -88,6 +88,10 @@ class Orderhistory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    final screenWidth = mediaQuery.size.width;
+    final isTablet = screenWidth >= 600;
+
     return Scaffold(
       appBar: Appbar(
         lefticon: AppIcon.left,
@@ -96,12 +100,12 @@ class Orderhistory extends StatelessWidget {
         suffixicon_2: AppIcon.shop,
       ),
       body: Container(
-        height: Get.height,
-        width: Get.width,
+        height: double.infinity,
+        width: double.infinity,
         decoration: BoxDecoration(color: AppColor.white_color),
         child: Obx(() {
           if (tokans.isEmpty) {
-            return _buildUnauthenticatedState();
+            return _buildUnauthenticatedState(isTablet);
           }
 
           if (order.order.isLoading.value) {
@@ -113,31 +117,39 @@ class Orderhistory extends StatelessWidget {
             return _buildEmptyState();
           }
 
-          return _buildOrderList(oderList);
+          return Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: isTablet ? 750 : double.infinity,
+              ),
+              child: _buildOrderList(oderList, isTablet),
+            ),
+          );
         }),
       ),
     );
   }
 
-  Widget _buildUnauthenticatedState() {
+  Widget _buildUnauthenticatedState(bool isTablet) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.lock_outline, size: 64, color: AppColor.pink_color),
+          Icon(Icons.lock_outline,
+              size: isTablet ? 80 : 64, color: AppColor.pink_color),
           SizedBox(height: 16),
           Text(
-            "Please sign in to view your order history",
+            AppString.pleaseSignInToViewOrders,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: isTablet ? 16 : 15,
               fontWeight: FontWeight.w500,
               color: AppColor.black_color,
             ),
           ),
           SizedBox(height: 20),
           SizedBox(
-            width: 180,
-            height: 46,
+            width: isTablet ? 200 : 180,
+            height: isTablet ? 48 : 44,
             child: ElevatedButton(
               onPressed: () => Get.to(() => Login()),
               style: ElevatedButton.styleFrom(
@@ -148,11 +160,11 @@ class Orderhistory extends StatelessWidget {
                 ),
               ),
               child: Text(
-                "Sign In",
+                AppString.signin,
                 style: TextStyle(
                   color: AppColor.white_color,
                   fontWeight: FontWeight.bold,
-                  fontSize: 14,
+                  fontSize: isTablet ? 15 : 14,
                 ),
               ),
             ),
@@ -174,46 +186,46 @@ class Orderhistory extends StatelessWidget {
     );
   }
 
-  Widget _buildOrderList(List oderList) {
+  Widget _buildOrderList(List oderList, bool isTablet) {
     return horizontalpadding(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(height: Get.height * 0.02),
+          SizedBox(height: isTablet ? 20 : 16),
           Text(
-            'My Orders',
+            AppString.myOrders,
             style: TextStyle(
-              fontSize: Get.width * 0.048,
+              fontSize: isTablet ? 20 : 16,
               fontWeight: FontWeight.w700,
               color: AppColor.black_color,
             ),
           ),
-          SizedBox(height: Get.height * 0.018),
+          SizedBox(height: isTablet ? 16 : 12),
           Expanded(
             child: ListView.separated(
               itemCount: oderList.length,
-              physics: const ClampingScrollPhysics(),
-              separatorBuilder: (_, __) => SizedBox(height: Get.height * 0.018),
+              physics: const BouncingScrollPhysics(),
+              separatorBuilder: (_, __) => SizedBox(height: isTablet ? 16 : 12),
               itemBuilder: (BuildContext context, int index) {
                 final item = oderList[index] ?? {};
-                return _buildOrderCard(item);
+                return _buildOrderCard(item, isTablet);
               },
             ),
           ),
-          SizedBox(height: Get.height * 0.015),
+          SizedBox(height: 16),
         ],
       ),
     );
   }
 
-  Widget _buildOrderCard(dynamic item) {
+  Widget _buildOrderCard(dynamic item, bool isTablet) {
     final orderId = _orderField(item, ['order_no', 'order_id', 'id']);
     final date = _orderField(item, ['order_date', 'date', 'created_at']);
     final shipTo = _shipToAddress(item);
     final total = _formatOrderTotal(item);
     final status = _orderField(
         item, ['status', 'order_status', 'current_status'],
-        fallback: 'Pending');
+        fallback: AppString.pending);
     final idForDetails = _orderField(item, ['id', 'order_id', 'order_no']);
 
     return Container(
@@ -221,6 +233,13 @@ class Orderhistory extends StatelessWidget {
         color: AppColor.white_color,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColor.borderGrey),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -228,17 +247,17 @@ class Orderhistory extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(
-              horizontal: Get.width * 0.035,
-              vertical: Get.height * 0.014,
+              horizontal: 16,
+              vertical: isTablet ? 14 : 12,
             ),
             color: AppColor.Appbercolor,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'ORDER DETAILS',
+                  AppString.orderDetailsUpper,
                   style: TextStyle(
-                    fontSize: Get.width * 0.034,
+                    fontSize: isTablet ? 14 : 12,
                     fontWeight: FontWeight.w700,
                     color: AppColor.black_color,
                     letterSpacing: 0.2,
@@ -250,22 +269,24 @@ class Orderhistory extends StatelessWidget {
                     Get.to(() => Orderdetails(id: idForDetails));
                   },
                   child: Text(
-                    'View',
+                    AppString.view,
                     style: TextStyle(
-                      fontSize: Get.width * 0.034,
-                      fontWeight: FontWeight.w500,
-                      color: AppColor.black_color,
+                      fontSize: isTablet ? 14 : 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColor.pink_color,
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          _detailRow('Order Id', orderId, isFirst: true),
-          _detailRow('Date', date),
-          _detailRow('Ship To', shipTo),
-          _detailRow('Order Total', total),
-          _detailRow('Status', status, isStatus: true),
+          _detailRow(AppString.orderIdLabel, orderId,
+              isTablet: isTablet, isFirst: true),
+          _detailRow(AppString.dateLabel, date, isTablet: isTablet),
+          _detailRow(AppString.shipToLabel, shipTo, isTablet: isTablet),
+          _detailRow(AppString.orderTotalLabel, total, isTablet: isTablet),
+          _detailRow(AppString.statusLabel, status,
+              isTablet: isTablet, isStatus: true),
         ],
       ),
     );
@@ -274,9 +295,13 @@ class Orderhistory extends StatelessWidget {
   Widget _detailRow(
     String label,
     String value, {
+    required bool isTablet,
     bool isStatus = false,
     bool isFirst = false,
   }) {
+    final labelFontSize = isTablet ? 14.0 : 12.0;
+    final valueFontSize = isTablet ? 14.0 : 12.0;
+
     return Container(
       decoration: BoxDecoration(
         border: Border(
@@ -290,10 +315,10 @@ class Orderhistory extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
-              width: Get.width * 0.28,
+              width: isTablet ? 160.0 : 110.0,
               padding: EdgeInsets.symmetric(
-                horizontal: Get.width * 0.03,
-                vertical: Get.height * 0.016,
+                horizontal: 12,
+                vertical: isTablet ? 14 : 12,
               ),
               decoration: BoxDecoration(
                 border: Border(
@@ -304,7 +329,7 @@ class Orderhistory extends StatelessWidget {
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: Get.width * 0.033,
+                  fontSize: labelFontSize,
                   fontWeight: FontWeight.w700,
                   color: AppColor.black_color,
                 ),
@@ -313,8 +338,8 @@ class Orderhistory extends StatelessWidget {
             Expanded(
               child: Container(
                 padding: EdgeInsets.symmetric(
-                  horizontal: Get.width * 0.03,
-                  vertical: Get.height * 0.014,
+                  horizontal: 12,
+                  vertical: isTablet ? 12 : 10,
                 ),
                 alignment: Alignment.centerLeft,
                 child: isStatus
@@ -322,8 +347,8 @@ class Orderhistory extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: Container(
                           padding: EdgeInsets.symmetric(
-                            horizontal: Get.width * 0.035,
-                            vertical: Get.height * 0.006,
+                            horizontal: 12,
+                            vertical: 4,
                           ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
@@ -335,7 +360,7 @@ class Orderhistory extends StatelessWidget {
                           child: Text(
                             value,
                             style: TextStyle(
-                              fontSize: Get.width * 0.032,
+                              fontSize: isTablet ? 13.0 : 11.0,
                               fontWeight: FontWeight.w500,
                               color: AppColor.pink_color,
                             ),
@@ -345,7 +370,7 @@ class Orderhistory extends StatelessWidget {
                     : Text(
                         value,
                         style: TextStyle(
-                          fontSize: Get.width * 0.033,
+                          fontSize: valueFontSize,
                           fontWeight: FontWeight.w400,
                           color: AppColor.black_color,
                           height: 1.35,

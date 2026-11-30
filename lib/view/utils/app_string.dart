@@ -320,6 +320,40 @@ class AppString {
   static const orderDate = 'Order Date';
   static const orderTotal = 'Order Total';
   static const orderstatas = 'statas';
+  static const pleaseSignInToViewOrders = 'Please sign in to view your order history';
+  static const myOrders = 'My Orders';
+  static const orderDetailsUpper = 'ORDER DETAILS';
+  static const view = 'View';
+  static const orderIdLabel = 'Order Id';
+  static const dateLabel = 'Date';
+  static const shipToLabel = 'Ship To';
+  static const orderTotalLabel = 'Order Total';
+  static const statusLabel = 'Status';
+  static const pending = 'Pending';
+
+  // Order Details
+  static const orderDetailsHistory = 'Order Details History';
+  static const shippingAddressUpper = 'SHIPPING ADDRESS';
+  static const imageHeader = 'IMAGE';
+  static const productDetailsUpper = 'PRODUCT DETAILS';
+  static const orderSummaryUpper = 'ORDER SUMMARY';
+  static const orderIdColon = 'Order Id:';
+  static const dateAddedColon = 'Date Added:';
+  static const shippingMethodColon = 'Shipping Method:';
+  static const paymentMethodColon = 'Payment Method:';
+  static const transactionIdColon = 'Transaction Id:';
+  static const freeShipping = 'Free Shipping';
+  static const diamondQuality = 'Diamond Quality';
+  static const sku = 'SKU';
+  static const orderPlaced = 'Order Placed';
+  static const qty = 'Qty';
+  static const priceLabel = 'Price';
+  static const amountLabel = 'Amount';
+  static const couponDiscount = 'Coupon Discount';
+  static const tax3Percent = 'Tax(3%)';
+  static const shippingAndHandling = 'Shipping & Handling';
+  static const totalPayable = 'Total Payable';
+  static const free = 'Free';
 
   //Wallet
   static const points = 'KOHIRA Points';

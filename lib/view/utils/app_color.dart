@@ -76,4 +76,9 @@ class AppColor {
 
   static const desbaleiconColor = Color(0xFFB0B0B0);
   static Color disabledColor = Color(0xFFCCCCCC);
+
+  // Order Details Specific Colors
+  static Color orderLinkColor = Color(0xFF4A90E2);
+  static Color summaryHeaderBg = Color(0xFF5A5A5A);
+  static Color summaryFooterBg = Color(0xFF4A4A4A);
 }

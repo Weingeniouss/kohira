@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:kohira/controller/API/menu/account/myOrderDetails.dart';
 import 'package:kohira/view/utils/app_color.dart';
+import 'package:kohira/view/utils/app_string.dart';
 import 'package:kohira/view/utils/widget/horizontalpading.dart';
 import 'package:lottie/lottie.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -28,9 +29,6 @@ class _OrderdetailsState extends State<Orderdetails> {
     symbol: '₹ ',
     decimalDigits: 0,
   );
-  final _linkColor = const Color(0xFF4A90E2);
-  final _summaryHeader = const Color(0xFF5A5A5A);
-  final _summaryFooter = const Color(0xFF4A4A4A);
 
   @override
   void initState() {
@@ -72,7 +70,7 @@ class _OrderdetailsState extends State<Orderdetails> {
     final method = _str(_order['shipping_method'], fallback: '');
     if (method.isNotEmpty && method != '-') return method;
     final charge = _num(_order['shippingcharge']);
-    return charge <= 0 ? 'Free Shipping' : _money(charge);
+    return charge <= 0 ? AppString.freeShipping : _money(charge);
   }
 
   String _shippingAddressText() {
@@ -124,16 +122,20 @@ class _OrderdetailsState extends State<Orderdetails> {
 
   @override
   Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    final screenWidth = mediaQuery.size.width;
+    final isTablet = screenWidth >= 600;
+
     return Scaffold(
       appBar: Appbar(
         lefticon: AppIcon.left,
-        hedingname_2: 'Order Details History',
+        hedingname_2: AppString.orderDetailsHistory,
         suffixicon_1: AppIcon.like,
         suffixicon_2: AppIcon.shop,
       ),
       body: Container(
-        width: Get.width,
-        height: Get.height,
+        width: double.infinity,
+        height: double.infinity,
         color: AppColor.white_color,
         child: Obx(() {
           if (orderdetails.isLoading.value) {
@@ -153,41 +155,49 @@ class _OrderdetailsState extends State<Orderdetails> {
           final wallet = _num(_order['walletAmount']);
           final payable = subTotal - discount + tax + shipping - wallet;
 
-          return SingleChildScrollView(
-            physics: const ClampingScrollPhysics(),
-            child: horizontalpadding(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: Get.height * 0.02),
-                  Text(
-                    'My Orders',
-                    style: TextStyle(
-                      fontSize: Get.width * 0.048,
-                      fontWeight: FontWeight.w700,
-                      color: AppColor.black_color,
-                    ),
+          return Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: isTablet ? 750 : double.infinity,
+              ),
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: horizontalpadding(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: isTablet ? 20 : 16),
+                      Text(
+                        AppString.myOrders,
+                        style: TextStyle(
+                          fontSize: isTablet ? 20 : 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppColor.black_color,
+                        ),
+                      ),
+                      SizedBox(height: isTablet ? 16 : 12),
+                      _orderDetailsCard(isTablet),
+                      SizedBox(height: isTablet ? 16 : 12),
+                      _shippingAddressCard(isTablet),
+                      SizedBox(height: isTablet ? 16 : 12),
+                      ..._items.asMap().entries.map((entry) {
+                        return Padding(
+                          padding: EdgeInsets.only(bottom: isTablet ? 16 : 12),
+                          child: _productCard(entry.value, entry.key, isTablet),
+                        );
+                      }),
+                      _orderSummaryCard(
+                        subTotal: subTotal,
+                        discount: discount,
+                        tax: tax,
+                        shipping: shipping,
+                        payable: payable,
+                        isTablet: isTablet,
+                      ),
+                      SizedBox(height: 24),
+                    ],
                   ),
-                  SizedBox(height: Get.height * 0.018),
-                  _orderDetailsCard(),
-                  SizedBox(height: Get.height * 0.018),
-                  _shippingAddressCard(),
-                  SizedBox(height: Get.height * 0.018),
-                  ..._items.asMap().entries.map((entry) {
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: Get.height * 0.018),
-                      child: _productCard(entry.value, entry.key),
-                    );
-                  }),
-                  _orderSummaryCard(
-                    subTotal: subTotal,
-                    discount: discount,
-                    tax: tax,
-                    shipping: shipping,
-                    payable: payable,
-                  ),
-                  SizedBox(height: Get.height * 0.03),
-                ],
+                ),
               ),
             ),
           );
@@ -199,6 +209,7 @@ class _OrderdetailsState extends State<Orderdetails> {
   Widget _sectionCard({
     required String title,
     required Widget child,
+    required bool isTablet,
   }) {
     return Container(
       width: double.infinity,
@@ -206,6 +217,13 @@ class _OrderdetailsState extends State<Orderdetails> {
         color: AppColor.white_color,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColor.borderGrey),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -214,14 +232,14 @@ class _OrderdetailsState extends State<Orderdetails> {
           Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(
-              horizontal: Get.width * 0.035,
-              vertical: Get.height * 0.014,
+              horizontal: 16,
+              vertical: isTablet ? 14 : 12,
             ),
             color: AppColor.Appbercolor,
             child: Text(
               title,
               style: TextStyle(
-                fontSize: Get.width * 0.034,
+                fontSize: isTablet ? 14 : 12,
                 fontWeight: FontWeight.w700,
                 color: AppColor.black_color,
                 letterSpacing: 0.2,
@@ -234,7 +252,7 @@ class _OrderdetailsState extends State<Orderdetails> {
     );
   }
 
-  Widget _orderDetailsCard() {
+  Widget _orderDetailsCard(bool isTablet) {
     final orderId = _str(_order['order_no'] ?? _order['id']);
     final date = _str(_order['order_date']);
     final payment = _str(_order['paymenttype'] ?? _order['payment_method']);
@@ -244,27 +262,24 @@ class _OrderdetailsState extends State<Orderdetails> {
     );
 
     return _sectionCard(
-      title: 'ORDER DETAILS',
+      title: AppString.orderDetailsUpper,
+      isTablet: isTablet,
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  Get.width * 0.035,
-                  Get.height * 0.015,
-                  Get.width * 0.02,
-                  Get.height * 0.015,
-                ),
+                padding: EdgeInsets.all(isTablet ? 16 : 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _labeledValue('Order Id:', orderId),
-                    SizedBox(height: Get.height * 0.01),
-                    _labeledValue('Date Added:', date),
-                    SizedBox(height: Get.height * 0.01),
-                    _labeledValue('Shipping Method:', _shippingMethod()),
+                    _labeledValue(AppString.orderIdColon, orderId, isTablet),
+                    SizedBox(height: 8),
+                    _labeledValue(AppString.dateAddedColon, date, isTablet),
+                    SizedBox(height: 8),
+                    _labeledValue(AppString.shippingMethodColon,
+                        _shippingMethod(), isTablet),
                   ],
                 ),
               ),
@@ -276,18 +291,14 @@ class _OrderdetailsState extends State<Orderdetails> {
             ),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  Get.width * 0.03,
-                  Get.height * 0.015,
-                  Get.width * 0.035,
-                  Get.height * 0.015,
-                ),
+                padding: EdgeInsets.all(isTablet ? 16 : 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _labeledValue('Payment Method:', payment),
-                    SizedBox(height: Get.height * 0.01),
-                    _labeledValue('Transaction Id:', txn),
+                    _labeledValue(
+                        AppString.paymentMethodColon, payment, isTablet),
+                    SizedBox(height: 8),
+                    _labeledValue(AppString.transactionIdColon, txn, isTablet),
                   ],
                 ),
               ),
@@ -298,14 +309,14 @@ class _OrderdetailsState extends State<Orderdetails> {
     );
   }
 
-  Widget _labeledValue(String label, String value) {
+  Widget _labeledValue(String label, String value, bool isTablet) {
     return RichText(
       text: TextSpan(
         children: [
           TextSpan(
             text: '$label ',
             style: TextStyle(
-              fontSize: Get.width * 0.032,
+              fontSize: isTablet ? 13.0 : 11.5,
               fontWeight: FontWeight.w600,
               color: AppColor.black_color,
             ),
@@ -313,7 +324,7 @@ class _OrderdetailsState extends State<Orderdetails> {
           TextSpan(
             text: value,
             style: TextStyle(
-              fontSize: Get.width * 0.032,
+              fontSize: isTablet ? 13.0 : 11.5,
               fontWeight: FontWeight.w400,
               color: AppColor.grey_color,
             ),
@@ -323,43 +334,42 @@ class _OrderdetailsState extends State<Orderdetails> {
     );
   }
 
-  Widget _shippingAddressCard() {
+  Widget _shippingAddressCard(bool isTablet) {
     final phone = _phone();
     final email = _email();
 
     return _sectionCard(
-      title: 'SHIPPING ADDRESS',
+      title: AppString.shippingAddressUpper,
+      isTablet: isTablet,
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: Get.width * 0.035,
-          vertical: Get.height * 0.016,
-        ),
+        padding: EdgeInsets.all(isTablet ? 16 : 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               _shippingAddressText(),
               style: TextStyle(
-                fontSize: Get.width * 0.033,
+                fontSize: isTablet ? 14.0 : 12.0,
                 fontWeight: FontWeight.w400,
                 color: AppColor.black_color,
                 height: 1.4,
               ),
             ),
             if (phone.isNotEmpty) ...[
-              SizedBox(height: Get.height * 0.012),
+              SizedBox(height: 10),
               GestureDetector(
                 onTap: () => _launchTel(phone),
                 child: Row(
                   children: [
-                    Icon(Icons.phone, size: 16, color: _linkColor),
+                    Icon(Icons.phone,
+                        size: isTablet ? 18 : 16, color: AppColor.orderLinkColor),
                     SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         phone.startsWith('+') ? phone : '+91 $phone',
                         style: TextStyle(
-                          fontSize: Get.width * 0.033,
-                          color: _linkColor,
+                          fontSize: isTablet ? 14.0 : 12.0,
+                          color: AppColor.orderLinkColor,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -369,19 +379,20 @@ class _OrderdetailsState extends State<Orderdetails> {
               ),
             ],
             if (email.isNotEmpty) ...[
-              SizedBox(height: Get.height * 0.01),
+              SizedBox(height: 8),
               GestureDetector(
                 onTap: () => _launchMail(email),
                 child: Row(
                   children: [
-                    Icon(Icons.email_outlined, size: 16, color: _linkColor),
+                    Icon(Icons.email_outlined,
+                        size: isTablet ? 18 : 16, color: AppColor.orderLinkColor),
                     SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         email,
                         style: TextStyle(
-                          fontSize: Get.width * 0.033,
-                          color: _linkColor,
+                          fontSize: isTablet ? 14.0 : 12.0,
+                          color: AppColor.orderLinkColor,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -396,7 +407,7 @@ class _OrderdetailsState extends State<Orderdetails> {
     );
   }
 
-  Widget _productCard(dynamic item, int index) {
+  Widget _productCard(dynamic item, int index, bool isTablet) {
     final jewelry = (item is Map ? item['jewelery'] : null) is Map
         ? item['jewelery'] as Map
         : <dynamic, dynamic>{};
@@ -405,13 +416,15 @@ class _OrderdetailsState extends State<Orderdetails> {
       jewelry['default'] is Map ? jewelry['default']['path'] : null,
       fallback: '',
     );
-    final title = _str(jewelry['title'], fallback: 'Product');
-    final metalStamp =
-        _str(jewelry['metal_stamp'] is Map ? jewelry['metal_stamp']['paraname'] : null,
-            fallback: '');
-    final metalType =
-        _str(jewelry['metal_type'] is Map ? jewelry['metal_type']['paraname'] : null,
-            fallback: '');
+    final title = _str(jewelry['title'], fallback: AppString.product);
+    final metalStamp = _str(
+        jewelry['metal_stamp'] is Map
+            ? jewelry['metal_stamp']['paraname']
+            : null,
+        fallback: '');
+    final metalType = _str(
+        jewelry['metal_type'] is Map ? jewelry['metal_type']['paraname'] : null,
+        fallback: '');
     final metal = [metalStamp, metalType]
         .where((e) => e.isNotEmpty && e != '-')
         .join(' ');
@@ -422,7 +435,7 @@ class _OrderdetailsState extends State<Orderdetails> {
       jewelry['order_current_status'] is Map
           ? jewelry['order_current_status']['customerstatuscaption']
           : item['status'],
-      fallback: 'Order Placed',
+      fallback: AppString.orderPlaced,
     );
     final qty = _str(item is Map ? item['qty'] : 1, fallback: '1');
     final price = _num(
@@ -443,12 +456,21 @@ class _OrderdetailsState extends State<Orderdetails> {
     );
     final date = _str(_order['order_date']);
 
+    final leftWidth = isTablet ? 160.0 : 110.0;
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColor.white_color,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColor.borderGrey),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -457,14 +479,14 @@ class _OrderdetailsState extends State<Orderdetails> {
             child: Row(
               children: [
                 Container(
-                  width: Get.width * 0.28,
+                  width: leftWidth,
                   alignment: Alignment.center,
-                  padding: EdgeInsets.symmetric(vertical: Get.height * 0.012),
+                  padding: EdgeInsets.symmetric(vertical: isTablet ? 12 : 10),
                   color: AppColor.Appbercolor,
                   child: Text(
-                    'IMAGE',
+                    AppString.imageHeader,
                     style: TextStyle(
-                      fontSize: Get.width * 0.032,
+                      fontSize: isTablet ? 13 : 11,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -478,14 +500,14 @@ class _OrderdetailsState extends State<Orderdetails> {
                   child: Container(
                     alignment: Alignment.centerLeft,
                     padding: EdgeInsets.symmetric(
-                      horizontal: Get.width * 0.03,
-                      vertical: Get.height * 0.012,
+                      horizontal: 12,
+                      vertical: isTablet ? 12 : 10,
                     ),
                     color: AppColor.Appbercolor,
                     child: Text(
-                      'PRODUCT DETAILS',
+                      AppString.productDetailsHeader.toUpperCase(),
                       style: TextStyle(
-                        fontSize: Get.width * 0.032,
+                        fontSize: isTablet ? 13 : 11,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -499,8 +521,8 @@ class _OrderdetailsState extends State<Orderdetails> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  width: Get.width * 0.28,
-                  padding: EdgeInsets.all(10),
+                  width: leftWidth,
+                  padding: EdgeInsets.all(isTablet ? 12 : 10),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     border: Border(
@@ -521,25 +543,24 @@ class _OrderdetailsState extends State<Orderdetails> {
                 ),
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: Get.width * 0.03,
-                      vertical: Get.height * 0.014,
-                    ),
+                    padding: EdgeInsets.all(isTablet ? 14 : 10),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           title,
                           style: TextStyle(
-                            fontSize: Get.width * 0.034,
+                            fontSize: isTablet ? 15 : 13,
                             fontWeight: FontWeight.w700,
                             color: AppColor.black_color,
                           ),
                         ),
-                        SizedBox(height: 8),
-                        _productMeta('Metal', metal.isEmpty ? '-' : metal),
-                        _productMeta('Diamond Quality', clarity),
-                        _productMeta('SKU', sku),
+                        SizedBox(height: 6),
+                        _productMeta(AppString.metalLabel.replaceAll(':', ''),
+                            metal.isEmpty ? '-' : metal, isTablet),
+                        _productMeta(
+                            AppString.diamondQuality, clarity, isTablet),
+                        _productMeta(AppString.sku, sku, isTablet),
                       ],
                     ),
                   ),
@@ -547,9 +568,9 @@ class _OrderdetailsState extends State<Orderdetails> {
               ],
             ),
           ),
-          _kvRow('Date', Text(date)),
+          _kvRow(AppString.dateLabel, Text(date), leftWidth, isTablet),
           _kvRow(
-            'Status',
+            AppString.statusLabel,
             Container(
               padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
@@ -559,22 +580,24 @@ class _OrderdetailsState extends State<Orderdetails> {
               child: Text(
                 status,
                 style: TextStyle(
-                  fontSize: Get.width * 0.03,
+                  fontSize: isTablet ? 13 : 11,
                   fontWeight: FontWeight.w500,
                   color: AppColor.black_color,
                 ),
               ),
             ),
+            leftWidth,
+            isTablet,
           ),
-          _kvRow('Qty', Text(qty)),
+          _kvRow(AppString.qty, Text(qty), leftWidth, isTablet),
           _kvRow(
-            'Price',
+            AppString.priceLabel,
             Row(
               children: [
                 Text(
                   _money(price),
                   style: TextStyle(
-                    fontSize: Get.width * 0.033,
+                    fontSize: isTablet ? 14 : 12,
                     fontWeight: FontWeight.w500,
                     color: AppColor.black_color,
                   ),
@@ -584,7 +607,7 @@ class _OrderdetailsState extends State<Orderdetails> {
                   Text(
                     _money(original),
                     style: TextStyle(
-                      fontSize: Get.width * 0.03,
+                      fontSize: isTablet ? 12 : 10,
                       color: AppColor.strikeRed,
                       decoration: TextDecoration.lineThrough,
                       decorationColor: AppColor.strikeRed,
@@ -593,15 +616,18 @@ class _OrderdetailsState extends State<Orderdetails> {
                 ],
               ],
             ),
+            leftWidth,
+            isTablet,
           ),
-          _kvRow('Amount', Text(_money(amount))),
-          _kvRow('Action', Text('-')),
+          _kvRow(
+              AppString.amountLabel, Text(_money(amount)), leftWidth, isTablet),
+          _kvRow(AppString.action, Text('-'), leftWidth, isTablet),
         ],
       ),
     );
   }
 
-  Widget _productMeta(String label, String value) {
+  Widget _productMeta(String label, String value, bool isTablet) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
       child: RichText(
@@ -610,7 +636,7 @@ class _OrderdetailsState extends State<Orderdetails> {
             TextSpan(
               text: '$label : ',
               style: TextStyle(
-                fontSize: Get.width * 0.03,
+                fontSize: isTablet ? 13.0 : 11.0,
                 fontWeight: FontWeight.w500,
                 color: AppColor.black_color,
               ),
@@ -618,7 +644,7 @@ class _OrderdetailsState extends State<Orderdetails> {
             TextSpan(
               text: value,
               style: TextStyle(
-                fontSize: Get.width * 0.03,
+                fontSize: isTablet ? 13.0 : 11.0,
                 fontWeight: FontWeight.w400,
                 color: AppColor.grey_color,
               ),
@@ -629,7 +655,7 @@ class _OrderdetailsState extends State<Orderdetails> {
     );
   }
 
-  Widget _kvRow(String label, Widget value) {
+  Widget _kvRow(String label, Widget value, double leftWidth, bool isTablet) {
     return Container(
       decoration: BoxDecoration(
         border: Border(
@@ -641,10 +667,10 @@ class _OrderdetailsState extends State<Orderdetails> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
-              width: Get.width * 0.28,
+              width: leftWidth,
               padding: EdgeInsets.symmetric(
-                horizontal: Get.width * 0.03,
-                vertical: Get.height * 0.014,
+                horizontal: 12,
+                vertical: isTablet ? 12 : 10,
               ),
               alignment: Alignment.centerLeft,
               decoration: BoxDecoration(
@@ -656,7 +682,7 @@ class _OrderdetailsState extends State<Orderdetails> {
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: Get.width * 0.033,
+                  fontSize: isTablet ? 13 : 11,
                   fontWeight: FontWeight.w700,
                   color: AppColor.black_color,
                 ),
@@ -665,13 +691,13 @@ class _OrderdetailsState extends State<Orderdetails> {
             Expanded(
               child: Container(
                 padding: EdgeInsets.symmetric(
-                  horizontal: Get.width * 0.03,
-                  vertical: Get.height * 0.012,
+                  horizontal: 12,
+                  vertical: isTablet ? 10 : 8,
                 ),
                 alignment: Alignment.centerLeft,
                 child: DefaultTextStyle(
                   style: TextStyle(
-                    fontSize: Get.width * 0.033,
+                    fontSize: isTablet ? 13 : 11,
                     fontWeight: FontWeight.w400,
                     color: AppColor.black_color,
                   ),
@@ -691,12 +717,20 @@ class _OrderdetailsState extends State<Orderdetails> {
     required double tax,
     required double shipping,
     required double payable,
+    required bool isTablet,
   }) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColor.borderGrey),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -704,42 +738,44 @@ class _OrderdetailsState extends State<Orderdetails> {
           Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(
-              horizontal: Get.width * 0.035,
-              vertical: Get.height * 0.014,
+              horizontal: 16,
+              vertical: isTablet ? 14 : 12,
             ),
-            color: _summaryHeader,
+            color: AppColor.summaryHeaderBg,
             child: Text(
-              'ORDER SUMMARY',
+              AppString.orderSummaryUpper,
               style: TextStyle(
-                fontSize: Get.width * 0.034,
+                fontSize: isTablet ? 14 : 12,
                 fontWeight: FontWeight.w700,
                 color: AppColor.white_color,
                 letterSpacing: 0.3,
               ),
             ),
           ),
-          _summaryRow('Sub Total', _money(subTotal)),
-          _summaryRow('Coupon Discount', _money(discount)),
-          _summaryRow('Tax(3%)', _money(tax)),
+          _summaryRow(AppString.subTotal, _money(subTotal), isTablet: isTablet),
+          _summaryRow(AppString.couponDiscount, _money(discount),
+              isTablet: isTablet),
+          _summaryRow(AppString.tax3Percent, _money(tax), isTablet: isTablet),
           _summaryRow(
-            'Shipping & Handling',
-            shipping <= 0 ? 'Free' : _money(shipping),
+            AppString.shippingAndHandling,
+            shipping <= 0 ? AppString.free : _money(shipping),
             valueColor: shipping <= 0 ? AppColor.grey_color : null,
+            isTablet: isTablet,
           ),
           Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(
-              horizontal: Get.width * 0.035,
-              vertical: Get.height * 0.016,
+              horizontal: 16,
+              vertical: isTablet ? 16 : 14,
             ),
-            color: _summaryFooter,
+            color: AppColor.summaryFooterBg,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Total Payable',
+                  AppString.totalPayable,
                   style: TextStyle(
-                    fontSize: Get.width * 0.036,
+                    fontSize: isTablet ? 15 : 13,
                     fontWeight: FontWeight.w700,
                     color: AppColor.white_color,
                   ),
@@ -747,7 +783,7 @@ class _OrderdetailsState extends State<Orderdetails> {
                 Text(
                   _money(payable < 0 ? 0 : payable),
                   style: TextStyle(
-                    fontSize: Get.width * 0.036,
+                    fontSize: isTablet ? 15 : 13,
                     fontWeight: FontWeight.w700,
                     color: AppColor.white_color,
                   ),
@@ -760,12 +796,13 @@ class _OrderdetailsState extends State<Orderdetails> {
     );
   }
 
-  Widget _summaryRow(String label, String value, {Color? valueColor}) {
+  Widget _summaryRow(String label, String value,
+      {Color? valueColor, required bool isTablet}) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        horizontal: Get.width * 0.035,
-        vertical: Get.height * 0.014,
+        horizontal: 16,
+        vertical: isTablet ? 12 : 10,
       ),
       decoration: BoxDecoration(
         color: AppColor.white_color,
@@ -779,7 +816,7 @@ class _OrderdetailsState extends State<Orderdetails> {
           Text(
             label,
             style: TextStyle(
-              fontSize: Get.width * 0.033,
+              fontSize: isTablet ? 14 : 12,
               fontWeight: FontWeight.w500,
               color: AppColor.black_color,
             ),
@@ -787,7 +824,7 @@ class _OrderdetailsState extends State<Orderdetails> {
           Text(
             value,
             style: TextStyle(
-              fontSize: Get.width * 0.033,
+              fontSize: isTablet ? 14 : 12,
               fontWeight: FontWeight.w500,
               color: valueColor ?? AppColor.black_color,
             ),
