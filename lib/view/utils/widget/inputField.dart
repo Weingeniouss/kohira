@@ -19,11 +19,16 @@ Widget inputField({
   TextEditingController? controller,
   bool empty = false,
   bool isVis = false,
-  bool? readOnly
-})
-{
+  bool? readOnly,
+  double? fontSize,
+  double? hintFontSize,
+}) {
   return StatefulBuilder(
     builder: (context, setState) {
+      final isTablet = MediaQuery.of(context).size.width >= 600;
+      final defaultFontSize = isTablet ? 14.0 : 12.5;
+      final defaultHintFontSize = isTablet ? 14.0 : 12.0;
+
       bool _obscureText = isVis;
       return Column(
         children: [
@@ -33,45 +38,69 @@ Widget inputField({
                 builder: (context, setState) {
                   return TextField(
                     readOnly: readOnly ?? false,
-                    style: TextStyle(fontWeight: FontWeight.w400,color: AppColor.black_color,fontSize: Get.width / 28),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w400,
+                      color: AppColor.black_color,
+                      fontSize: fontSize ?? defaultFontSize,
+                    ),
                     keyboardType: textInputType,
                     maxLength: maxLength,
                     controller: controller,
                     obscureText: isVis ? _obscureText : false,
                     decoration: InputDecoration(
                       counterText: "",
-                      prefixIcon: icon != null ? Padding(
-                        padding: EdgeInsets.all(15),
-                        child: SizedBox(
-                          child: SvgPicture.asset(
-                            icon, fit: BoxFit.cover,
-                            color: iconcolor,
-                            width: iconwidth,
-                            height: iconheight,
-                          ),
-                        ),
-                      ) : null,
-                      suffixIcon: suffixIcon ?? (isVis ? GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _obscureText =! _obscureText;
-                          });
-                        },
-                        child: Icon(_obscureText ? Icons.visibility_off : Icons.visibility,color: AppColor.grey_color),
-                      ) : null),
+                      prefixIcon: icon != null
+                          ? Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: SizedBox(
+                                child: SvgPicture.asset(
+                                  icon,
+                                  fit: BoxFit.cover,
+                                  color: iconcolor,
+                                  width: iconwidth ?? (isTablet ? 22 : 18),
+                                  height: iconheight ?? (isTablet ? 22 : 18),
+                                ),
+                              ),
+                            )
+                          : null,
+                      suffixIcon: suffixIcon ??
+                          (isVis
+                              ? GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      _obscureText = !_obscureText;
+                                    });
+                                  },
+                                  child: Icon(
+                                    _obscureText
+                                        ? Icons.visibility_off
+                                        : Icons.visibility,
+                                    color: AppColor.grey_color,
+                                    size: isTablet ? 22 : 20,
+                                  ),
+                                )
+                              : null),
                       hintText: '$hintText *',
-                      hintStyle: TextStyle(color: AppColor.black_color,fontSize: Get.width / 30),
-                      contentPadding: EdgeInsets.symmetric(vertical: 15),
+                      hintStyle: TextStyle(
+                        color: AppColor.black_color,
+                        fontSize: hintFontSize ?? defaultHintFontSize,
+                      ),
+                      contentPadding:
+                          EdgeInsets.symmetric(vertical: isTablet ? 14 : 10),
                       enabledBorder: UnderlineInputBorder(
                         borderSide: BorderSide(
                           width: empty ? 2 : 1,
-                          color: empty ? AppColor.pink_color : textfildcolor ?? AppColor.textfild_color,
+                          color: empty
+                              ? AppColor.pink_color
+                              : textfildcolor ?? AppColor.textfild_color,
                         ),
                       ),
                       focusedBorder: UnderlineInputBorder(
                         borderSide: BorderSide(
                           width: empty ? 2 : 1,
-                          color: empty ? AppColor.pink_color : textfildcolor ?? AppColor.textfild_color,
+                          color: empty
+                              ? AppColor.pink_color
+                              : textfildcolor ?? AppColor.textfild_color,
                         ),
                       ),
                     ),
@@ -80,7 +109,7 @@ Widget inputField({
               );
             },
           ),
-          SizedBox(height: Get.height / 100),
+          SizedBox(height: isTablet ? 8 : 4),
         ],
       );
     },
@@ -93,33 +122,44 @@ Widget searchField({
   void Function()? onTap,
   bool? readOnly,
   FocusNode? focusNode,
-  TextInputAction? textInputAction
-})
-{
-  return Container(
-    height: Get.height * 0.05,
-    decoration: BoxDecoration(
-      border: Border.all(color: AppColor.textfild_color),
-      borderRadius: BorderRadiusDirectional.circular(Get.width / 50),
-    ),
-    child: Center(
-      child: TextField(
-        textInputAction: textInputAction,
-        focusNode: focusNode,
-        readOnly: readOnly ?? false,
-        onTap: onTap,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
-        decoration: InputDecoration(
-          contentPadding: EdgeInsets.symmetric(vertical: Get.height / 80),
-          prefixIcon: Icon(Icons.search, color: AppColor.hintColor),
-          hintText: AppString.Searchs,
-          hintStyle: TextStyle(color: AppColor.hintColor),
-          disabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          enabledBorder: InputBorder.none,
+  TextInputAction? textInputAction,
+}) {
+  return Builder(
+    builder: (context) {
+      final isTablet = MediaQuery.of(context).size.width >= 600;
+      return Container(
+        height: isTablet ? 48.0 : 42.0,
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColor.pink_color),
+          borderRadius: BorderRadiusDirectional.circular(8),
         ),
-      ),
-    ),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: TextField(
+              textInputAction: textInputAction,
+              focusNode: focusNode,
+              readOnly: readOnly ?? false,
+              onTap: onTap,
+              onChanged: onChanged,
+              onSubmitted: onSubmitted,
+              style: TextStyle(fontSize: isTablet ? 14.0 : 12.0),
+              decoration: InputDecoration(
+                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                suffixIcon: Icon(Icons.search,
+                    color: AppColor.hintColor, size: isTablet ? 22 : 18),
+                hintText: AppString.Searchs,
+                hintStyle: TextStyle(
+                    color: AppColor.hintColor,
+                    fontSize: isTablet ? 14.0 : 12.0),
+                disabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                enabledBorder: InputBorder.none,
+              ),
+            ),
+          ),
+        ),
+      );
+    },
   );
 }

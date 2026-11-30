@@ -5,9 +5,11 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:kohira/controller/API/menu/category/wishlist.dart';
 import 'package:kohira/controller/API/menu/others/count.dart';
+import 'package:kohira/controller/user_inerface/menu/myCart/myCart.dart';
 import 'package:kohira/view/screen/menu/myCart/myCart.dart';
 import 'package:kohira/view/screen/menu/myCart/wishList/wishlist.dart';
 import 'package:kohira/view/utils/app_icon.dart';
+import 'package:kohira/view/utils/app_routes.dart';
 import '../../../controller/user_inerface/bottamNavigation/bottamNavigation.dart';
 import '../../../controller/user_inerface/menu/home/home.dart';
 import '../../screen/menu/category/showproduct.dart';
@@ -16,205 +18,263 @@ import '../app_constants.dart';
 import 'bottomNavigation/bottomNavigation.dart';
 import 'horizontalpading.dart';
 
-PreferredSizeWidget Appbar({
-  String? prefixicon,
-  String? logo,
-  void Function()? prefixonTap,
-  String? lefticon,
-  String? hedingname,
-  String? hedingname_2,
-  String? suffixicon_1,
-  String? suffixicon_2,
-  void Function()? onTaplefticon,
-})
-{
-  final appbarsize = Get.height * 0.09;
-  final bottamSelect = Get.put(Bottamnavigation());
-  final count = Get.put(CountController());
-  final bool isGuest = (tokans.isEmpty ?? true);
-  if(isGuest){
-    cartCount = pref!.getString('count') ?? '0';
-    wishCount = pref!.getString('wishcount') ?? '0';
+class Appbar extends StatelessWidget implements PreferredSizeWidget {
+  final String? prefixicon;
+  final String? logo;
+  final void Function()? prefixonTap;
+  final String? lefticon;
+  final String? hedingname;
+  final String? hedingname_2;
+  final String? suffixicon_1;
+  final String? suffixicon_2;
+  final void Function()? onTaplefticon;
+
+  const Appbar({
+    super.key,
+    this.prefixicon,
+    this.logo,
+    this.prefixonTap,
+    this.lefticon,
+    this.hedingname,
+    this.hedingname_2,
+    this.suffixicon_1,
+    this.suffixicon_2,
+    this.onTaplefticon,
+  });
+
+  @override
+  Size get preferredSize {
+    final context = Get.context;
+    final isTablet =
+        context != null ? MediaQuery.of(context).size.width >= 600 : false;
+    return Size.fromHeight(isTablet ? 64.0 : 56.0);
   }
-  return PreferredSize(
-    preferredSize: Size.fromHeight(appbarsize),
-    child: Container(
-      decoration: BoxDecoration(color: AppColor.Appbercolor),
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isTablet = screenWidth >= 600;
+    final appBarHeight = isTablet ? 64.0 : 56.0;
+
+    final bottamSelect = Get.isRegistered<Bottamnavigation>()
+        ? Get.find<Bottamnavigation>()
+        : Get.put(Bottamnavigation());
+    final count = Get.isRegistered<CountController>()
+        ? Get.find<CountController>()
+        : Get.put(CountController());
+
+    final bool isGuest = (tokans.isEmpty);
+
+    if (isGuest && pref != null) {
+      cartCount = pref!.getString('count') ?? '0';
+      wishCount = pref!.getString('wishcount') ?? '0';
+    }
+
+    final String? titleText = hedingname ?? hedingname_2;
+    final iconSize = isTablet ? 26.0 : 22.0;
+
+    return Container(
+      color: AppColor.white_color,
       child: SafeArea(
         child: Container(
-          height: appbarsize,
-          decoration: BoxDecoration(color: AppColor.Appbercolor),
+          height: appBarHeight,
+          decoration: BoxDecoration(
+            color: AppColor.white_color,
+            boxShadow: kElevationToShadow[2],
+          ),
           child: Stack(
+            alignment: Alignment.center,
             children: [
-              horizontalpadding(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget?>[
-
-                    // Prefix Icon
-                    (prefixicon != null && prefixonTap != null) ? GestureDetector(
-                      onTap: prefixonTap,
-                      child: Container(
-                        color: AppColor.Appbercolor,
-                        padding: EdgeInsets.only(right: (suffixicon_1 == null && suffixicon_2 == null) ? 1 : 1, bottom: 28, top: 25),
-                        child: SvgPicture.asset(prefixicon),
-                      ),
-                    ) : null,
-
-                    // Left Icon
-                    (lefticon != null) ? GestureDetector(
-                      onTap: () {
-                        if (onTaplefticon != null) {onTaplefticon();}
-                        else {
-                          Get.back();
-                        }
-                      },
-                      child: Container(
-                        color: AppColor.Appbercolor,
-                        padding: EdgeInsets.only(right: 5, bottom: 28, top: 28),
-                        child: SvgPicture.asset(lefticon),
-                      ),
-                    ) : SizedBox.shrink(),
-
-                    (logo != null) ? SizedBox(width: Get.width / 7) : null,
-                    (logo != null) ? Image.asset(logo, scale: 15) : null,
-
-                    SizedBox(),
-
-                    // Middle Heading
-                    (hedingname != null)
-                        ? Text(hedingname, textAlign: TextAlign.center, style: TextStyle(fontSize: Get.width / 23, fontWeight: FontWeight.w600, color: AppColor.pink_color))
-                        : const SizedBox.shrink(),
-
-                    // Second Heading (when no hedingname)
-                    (hedingname_2 != null && hedingname == null) ? Expanded(
-                      child: Text(hedingname_2, softWrap: true, overflow: TextOverflow.visible, textAlign: TextAlign.center, style: TextStyle(fontSize: Get.width / 23, fontWeight: FontWeight.w600, color: AppColor.pink_color)),
-                    ) : null,
-
-                    // Wishlist + Cart
-                    (lefticon != null) ? null : SizedBox(),
-
-                    Row(
-                      children: [
-
-                        // Wishlist
-                        if (suffixicon_1 != null)
-                          Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              GestureDetector(
-                                onTap: () => Get.to(() => WishlistScreen()),
-                                child: Container(
-                                  color: AppColor.Appbercolor,
-                                  padding: EdgeInsets.only(top: 20,bottom: 20),
-                                  child: SvgPicture.asset(suffixicon_1),
-                                ),
-                              ),
-                              (isGuest) ? Positioned(
-                                right: -10, top: 8,
-                                child: CircleAvatar(
-                                  radius: 10,
-                                  backgroundColor: AppColor.pink_color,
-                                  child: Text(
-                                    wishCount,
-                                    style: TextStyle(color: AppColor.white_color, fontSize: Get.width / 38),
-                                  ),
-                                ),
-                              ) : Obx(() {
-                                if (count.isLoading.value || count.data == null || count.data['wishlist'] == null || count.data['wishlist']['count'] == 0) {
-                                  return SizedBox.shrink();
-                                }
-                                return Positioned(
-                                  right: -10, top: 8,
-                                  child: CircleAvatar(
-                                    radius: 10,
-                                    backgroundColor: AppColor.pink_color,
-                                    child: Text(
-                                      count.data['wishlist']['count'].toString(),
-                                      style: TextStyle(color: AppColor.white_color, fontSize: Get.width / 38),
-                                    ),
-                                  ),
-                                );
-                              }),
-                            ],
-                          ),
-
-                        SizedBox(width: Get.width / 35),
-
-                        //Cart
-                        if (suffixicon_2 != null)
-                          Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              GestureDetector(
-                                onTap: () {
-                                  Bottom();
-                                  bottamSelect.indexThree();
-                                  Get.back();
-                                  Get.back();
-                                },
-                                child: Container(
-                                  color: AppColor.Appbercolor,
-                                  padding: EdgeInsets.only(top: 21,bottom: 21),
-                                  child: SvgPicture.asset(suffixicon_2),
-                                ),
-                              ),
-                              (isGuest) ? Positioned(
-                                  right: -10,
-                                  top: 8,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      Bottom();
-                                      bottamSelect.indexThree();
-                                      Get.back();
-                                      Get.back();
-                                    },
-                                    child: CircleAvatar(
-                                      radius: 10,
-                                      backgroundColor: AppColor.pink_color,
-                                      child: Text(
-                                        cartCount,
-                                        style: TextStyle(color: AppColor.white_color, fontSize: Get.width / 38),
-                                      ),
-                                    ),
-                                  ),
-                                ): Obx(() {
-                                if (count.isLoading.value || count.data == null || count.data['cart'] == null || count.data['cart']['count'] == 0) {
-                                  return SizedBox.shrink();
-                                }
-                                return Positioned(
-                                  right: -10,
-                                  top: 8,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      Bottom();
-                                      bottamSelect.indexThree();
-                                      Get.back();
-                                      Get.back();
-                                    },
-                                    child: CircleAvatar(
-                                      radius: 10,
-                                      backgroundColor: AppColor.pink_color,
-                                      child: Text(
-                                        count.data['cart']['count'].toString(),
-                                        style: TextStyle(color: AppColor.white_color, fontSize: Get.width / 38),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }),
-
-                            ],
-                          ),
-                      ],
+              // 1. Title or Logo (Responsive Centered)
+              if (titleText != null && titleText.isNotEmpty)
+                Padding(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: isTablet ? 120.0 : 70.0),
+                  child: Text(
+                    titleText,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: isTablet ? 20.0 : 16.0,
+                      fontWeight: FontWeight.w600,
+                      color: AppColor.pink_color,
                     ),
-                  ].whereType<Widget>().toList(),
+                  ),
+                )
+              else if (logo != null)
+                Image.asset(
+                  logo!,
+                  height: isTablet ? 36.0 : 28.0,
+                  fit: BoxFit.contain,
+                ),
+
+              // 2. Left Action Icons
+              Positioned(
+                left: isTablet ? 24.0 : 16.0,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (prefixicon != null && prefixonTap != null)
+                      GestureDetector(
+                        onTap: prefixonTap,
+                        child: Container(
+                          color: AppColor.white_color,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 8, horizontal: 4),
+                          child: SvgPicture.asset(
+                            prefixicon!,
+                            width: iconSize,
+                            height: iconSize,
+                          ),
+                        ),
+                      ),
+                    if (lefticon != null)
+                      GestureDetector(
+                        onTap: () {
+                          if (onTaplefticon != null) {
+                            onTaplefticon!();
+                          } else {
+                            Get.back();
+                          }
+                        },
+                        child: Container(
+                          color: AppColor.white_color,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 8, horizontal: 4),
+                          child: SvgPicture.asset(
+                            lefticon!,
+                            width: iconSize,
+                            height: iconSize,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+
+              // 3. Right Action Icons (Wishlist & Cart)
+              Positioned(
+                right: isTablet ? 24.0 : 16.0,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Wishlist Icon
+                    if (suffixicon_1 != null)
+                      _buildWishlistIcon(
+                          suffixicon_1!, isGuest, count, isTablet),
+
+                    if (suffixicon_1 != null && suffixicon_2 != null)
+                      SizedBox(width: isTablet ? 16.0 : 12.0),
+
+                    // Cart Icon
+                    if (suffixicon_2 != null)
+                      _buildCartIcon(suffixicon_2!, isGuest, count,
+                          bottamSelect, isTablet),
+                  ],
                 ),
               ),
             ],
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
+  Widget _buildWishlistIcon(
+      String iconPath, bool isGuest, CountController count, bool isTablet) {
+    final iconSize = isTablet ? 26.0 : 22.0;
+    final badgeRadius = isTablet ? 11.0 : 9.5;
+    final badgeFontSize = isTablet ? 11.0 : 9.0;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        GestureDetector(
+          onTap: () => AppRoutes.toWishlist(),
+          child: Container(
+            color: AppColor.white_color,
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+            child: SvgPicture.asset(iconPath, width: iconSize, height: iconSize),
+          ),
+        ),
+        Positioned(
+          right: -6,
+          top: 2,
+          child: Obx(() {
+            final wishCountVal = count.wishCountRx.value;
+            if (wishCountVal <= 0) {
+              return const SizedBox.shrink();
+            }
+            return CircleAvatar(
+              radius: badgeRadius,
+              backgroundColor: AppColor.pink_color,
+              child: Text(
+                wishCountVal.toString(),
+                style: TextStyle(
+                  color: AppColor.white_color,
+                  fontSize: badgeFontSize,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCartIcon(String iconPath, bool isGuest, CountController count,
+      Bottamnavigation bottamSelect, bool isTablet) {
+    final iconSize = isTablet ? 26.0 : 22.0;
+    final badgeRadius = isTablet ? 11.0 : 9.5;
+    final badgeFontSize = isTablet ? 11.0 : 9.0;
+
+    void navigateToCart() {
+      final myCart = Get.isRegistered<MyCartValueChange>()
+          ? Get.find<MyCartValueChange>()
+          : Get.put(MyCartValueChange());
+      myCart.loadCartData();
+      AppRoutes.toCart();
+    }
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        GestureDetector(
+          onTap: navigateToCart,
+          child: Container(
+            color: AppColor.white_color,
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+            child: SvgPicture.asset(iconPath, width: iconSize, height: iconSize),
+          ),
+        ),
+        Positioned(
+          right: -6,
+          top: 2,
+          child: Obx(() {
+            final cartCountVal = count.cartCountRx.value;
+            if (cartCountVal <= 0) {
+              return const SizedBox.shrink();
+            }
+            return GestureDetector(
+              onTap: navigateToCart,
+              child: CircleAvatar(
+                radius: badgeRadius,
+                backgroundColor: AppColor.pink_color,
+                child: Text(
+                  cartCountVal.toString(),
+                  style: TextStyle(
+                    color: AppColor.white_color,
+                    fontSize: badgeFontSize,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+  }
 }
